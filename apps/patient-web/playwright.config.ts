@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const API_PORT = 8010;
 const WEB_PORT = 5183;
+export const PREVIEW_PORT = 5184;
 const DB = "postgresql+asyncpg://localhost/predoc_e2e";
 
 export default defineConfig({
@@ -27,6 +28,13 @@ export default defineConfig({
       command: `API_TARGET=http://127.0.0.1:${API_PORT} PORT=${WEB_PORT} npx vite --strictPort --host 127.0.0.1`,
       url: `http://127.0.0.1:${WEB_PORT}`,
       reuseExistingServer: false,
+    },
+    {
+      // Production build, for the performance budget (perf.spec.ts): what patients actually download.
+      command: `npx vite build --logLevel warn && API_TARGET=http://127.0.0.1:${API_PORT} npx vite preview --strictPort --host 127.0.0.1 --port ${PREVIEW_PORT}`,
+      url: `http://127.0.0.1:${PREVIEW_PORT}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
     },
   ],
 });

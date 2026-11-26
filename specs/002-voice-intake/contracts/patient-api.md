@@ -82,3 +82,14 @@ This is what lets a dropped connection resume mid-interview instead of restartin
 ## Authorisation rule
 
 Same as feature 001: every endpoint is scoped to the session's own anonymous token. These endpoints reject any session still in a pre-`INTERVIEW` state (owned by feature 001) with 409.
+
+## Implementation notes (2026-11-26)
+
+`services/api/openapi.json` is authoritative. Additions and refinements made while implementing:
+
+- **New `POST /sessions/{id}/interview`**: the explicit DEMOGRAPHICS → INTERVIEW handoff (T036). It returns `{status, prompt, elapsed_seconds, time_limit_seconds}`. Called again, it re-issues the current prompt (or returns the recap/token if the session has moved on). `POST /turns` before this returns 409.
+- **`Prompt.audio_base64`** is omitted when the speech provider produces no audio (dev). The app then uses browser speech synthesis. `audio_url` is not used: synthesised replies are returned inline, and repeated lines are cached server-side.
+- **Token responses** return `token`, `token_caption` (the readout in the session language) and `token_audio_base64`, in place of `token_audio_url`.
+- **`POST /turns` (tap)** answers with 422 `tap_not_offered` unless the last prompt offered taps.
+- **`GET /sessions/{id}`** returns the 002 fields as `null` (not omitted) before the interview, so feature 001's fields keep their shape.
+- **`urgent_alert`** is also set when the patient says they feel very unwell (`intents.feels_very_unwell`); rule-based urgent flags arrive with feature 003.

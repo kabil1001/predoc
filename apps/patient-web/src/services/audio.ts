@@ -25,10 +25,21 @@ function speakWithBrowser(text: string, lang: string): Promise<void> {
   });
 }
 
-export async function speak(opts: { baseUrl?: string; lang: string; promptId?: string; text: string }): Promise<void> {
+export async function speak(opts: {
+  baseUrl?: string;
+  lang: string;
+  promptId?: string;
+  text: string;
+  audioBase64?: string | null;
+}): Promise<void> {
   stopSpeaking();
-  if (opts.baseUrl && opts.promptId) {
-    const audio = new Audio(`${opts.baseUrl}/${opts.lang}/${opts.promptId}.mp3`);
+  const src = opts.audioBase64
+    ? `data:audio/mpeg;base64,${opts.audioBase64}`
+    : opts.baseUrl && opts.promptId
+      ? `${opts.baseUrl}/${opts.lang}/${opts.promptId}.mp3`
+      : null;
+  if (src) {
+    const audio = new Audio(src);
     current = audio;
     try {
       await audio.play();

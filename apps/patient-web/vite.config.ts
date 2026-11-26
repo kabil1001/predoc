@@ -9,4 +9,7 @@ export default defineConfig({
     port: Number(process.env.PORT ?? 5173),
     proxy: { "/api": api, "/prompt-audio": api },
   },
+  preview: {
+    proxy: { "/api": api, "/prompt-audio": api },
+  },
 });

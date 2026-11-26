@@ -73,3 +73,17 @@ A structured fact extracted from one or more turns.
 - `pending_attempts` MUST never exceed 2: the third unclear answer writes a `Finding` with `status = unclear` and advances the planner (FR-008).
 - When the 8-minute limit triggers `RECAP`, every question the planner never reached gets a `Finding` with `status = not_asked` (FR-018) so feature 004 can list it as a gap.
 - `Intake Session.token` MUST be null until `status = COMPLETE` (FR-011/FR-019) — no token exists for an abandoned or still-in-progress session.
+
+## Implementation notes (2026-11-26)
+
+Settled while implementing; `services/api/migrations/versions/002_voice_intake.py` is authoritative.
+
+- **`pending_question_id` and `Turn.question_id` are text, not foreign keys.** They hold a *question instance id*: template questions asked once per symptom ("Since when have you had this?") are instantiated as `q02:fever`, `q02:chest_pain`, so they can't point at a single `question` row. Special values: `correction` (the RECAP correction prompt) and `recap` (the PreDoc turn that holds the recap text).
+- **`Intake Session.token_date`** (IST date) makes "unique per hospital per day" an explicit unique index `(hospital_id, token_date, token)`; a check constraint keeps `token` null unless `status = COMPLETE`.
+- **`Intake Session.correcting`** (bool) marks the RECAP → INTERVIEW → RECAP correction round-trip.
+- **`Intake Session.question_set_id`** is created by feature 001's migration and set at doctor confirmation (001's contract), not added here.
+- **`Turn.delete_after` / `Finding.delete_after`** carry the session's retention boundary (§8.2 "patient-data tables also have delete_after"); the purge job deletes by session, and rows cascade.
+- **`question.group` gains `related_symptom`**: the pertinent positives/negatives asked when a symptom is present (FR-015). These form the "urgent-symptom checks" band of FR-013. `question.symptom_keys` (text[]) lists the symptoms a question applies to; `["*"]` marks a per-symptom template.
+- **`question_set.history_relevance`** (jsonb) stands in for feature 003's rules when deciding whether a history question "feeds a rule for a symptom the patient has" (FR-016).
+- **3-symptom cap** (validation rule above): enforced on *follow-up questions* by the planner. A fourth volunteered symptom is still recorded as a finding, just not followed up (FR-018).
+- **New table `idempotency_record`** `(session_id, key) → stored response`, kept 24 h (research.md §10).

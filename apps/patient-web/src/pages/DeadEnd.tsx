@@ -4,7 +4,13 @@
 import { Screen, type Voice } from "../components/Screen";
 import { t } from "../services/prompts";
 
-export type DeadEndKind = "see_doctor_as_usual" | "needs_guardian" | "desk_message" | "session_expired" | "invalid_qr";
+export type DeadEndKind =
+  | "see_doctor_as_usual"
+  | "needs_guardian"
+  | "desk_message"
+  | "session_expired"
+  | "session_ended"
+  | "invalid_qr";
 
 export function DeadEnd({ voice, kind }: { voice: Voice; kind: DeadEndKind }) {
   return (

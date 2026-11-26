@@ -13,6 +13,8 @@ export type MatchOut = Schemas["MatchOut"];
 export type ConfirmDoctorOut = Schemas["ConfirmDoctorOut"];
 export type DemographicsOut = Schemas["DemographicsOut"];
 export type ParsedField = Schemas["ParsedField"];
+export type InterviewOut = Schemas["InterviewOut"];
+export type PromptOut = Schemas["PromptOut"];
 export type Relation = "son" | "daughter" | "mother" | "father" | "husband" | "wife" | "other";
 
 export class ApiError extends Error {
@@ -109,6 +111,42 @@ export const api = {
 
   parseDemographic: (s: SessionRef, field: "name" | "age" | "sex", clip: Blob) =>
     request<ParsedField>(`/sessions/${s.id}/demographics/parse`, { method: "POST", body: audioForm(clip, { field }) }, s),
+
+  startInterview: (s: SessionRef) => request<InterviewOut>(`/sessions/${s.id}/interview`, { method: "POST" }, s),
+
+  /** One spoken answer. A fresh Idempotency-Key per clip; one automatic retry on 503 (model or
+   * speech provider busy), reusing the key so the server never double-counts the turn. */
+  sendVoice: async (s: SessionRef, clip: Blob, questionId?: string | null): Promise<InterviewOut> => {
+    const key = crypto.randomUUID();
+    const send = () => {
+      const form = audioForm(clip, questionId ? { question_id: questionId } : {});
+      return request<InterviewOut>(`/sessions/${s.id}/turns`, { method: "POST", body: form, headers: { "Idempotency-Key": key } }, s);
+    };
+    try {
+      return await send();
+    } catch (e) {
+      // 503 = model/speech busy; TypeError = the connection dropped. Same key, so no double count.
+      if ((e instanceof ApiError && e.status === 503) || e instanceof TypeError) return send();
+      throw e;
+    }
+  },
+
+  sendTap: (s: SessionRef, tapValue: string, questionId?: string | null) =>
+    request<InterviewOut>(
+      `/sessions/${s.id}/turns`,
+      {
+        method: "POST",
+        body: JSON.stringify({ tap_value: tapValue, question_id: questionId ?? null }),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      },
+      s,
+    ),
+
+  confirmRecap: (s: SessionRef, confirmed: boolean) =>
+    request<InterviewOut>(`/sessions/${s.id}/recap/confirm`, { method: "POST", body: JSON.stringify({ confirmed }) }, s),
+
+  useTapMode: (s: SessionRef) =>
+    request<InterviewOut>(`/sessions/${s.id}/input-mode`, { method: "POST", body: JSON.stringify({ input_mode: "tap" }) }, s),
 
   demographics: (s: SessionRef, body: { name: string; age: number; sex: "male" | "female" | "other" }) =>
     request<DemographicsOut>(`/sessions/${s.id}/demographics`, { method: "POST", body: JSON.stringify(body) }, s),

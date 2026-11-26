@@ -60,11 +60,12 @@ test("QR → language → speaker → consent → doctor → demographics, mic o
   await page.getByTestId("sex-male").click();
   await expect(page.getByTestId("caption")).toContainText("Ramesh Kumar, 52 साल");
   await page.getByTestId("yes").click();
-  await expect(page.getByTestId("ready")).toBeVisible();
+  // Handed over to feature 002's interview: the opening question in Hindi.
+  await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 
-  // Reload resumes at the same place (FR-009 resume).
+  // Reload resumes at the same place (FR-009 / INT-FR-012).
   await page.reload();
-  await expect(page.getByTestId("ready")).toBeVisible();
+  await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 });
 
 test("declining consent ends with 'see the doctor as usual' and no mic request", async ({ page }) => {
