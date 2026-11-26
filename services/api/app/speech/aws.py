@@ -5,6 +5,9 @@ from app.speech.provider import Transcript
 
 
 class AwsProvider:
+    produces_audio = True
+    needs_normalised_audio = True
+
     async def transcribe(self, audio: bytes, lang_hint: str | None = None) -> Transcript:
         raise NotImplementedError("AwsProvider is a stub; set PREDOC_SPEECH_PROVIDER=sarvam or fake")
 

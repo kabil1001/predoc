@@ -1,0 +1,8 @@
+# Opening complaint (mr). Mocked STT text; expected findings after turn 1.
+id: mr-opening-01
+lang: mr
+patient: {age: 45, sex: male}
+turns:
+  - say: "दोन दिवसांपासून ताप आहे"
+    expect_findings:
+      fever.present: true

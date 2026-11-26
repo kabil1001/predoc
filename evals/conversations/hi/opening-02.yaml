@@ -1,0 +1,8 @@
+# Opening complaint (hi). Mocked STT text; expected findings after turn 1.
+id: hi-opening-02
+lang: hi
+patient: {age: 45, sex: male}
+turns:
+  - say: "मुझे तीन दिन से खाँसी है"
+    expect_findings:
+      cough.present: true

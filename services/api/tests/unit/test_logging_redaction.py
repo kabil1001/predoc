@@ -7,7 +7,8 @@ import logging
 from app.common.logging import JsonFormatter
 from tests.conftest import Patient, stt
 
-SECRETS = ["Ramesh Kumar", "Mehta", "meh", "Mere bete", "haan theek", "52"]
+# Distinctive values only: a short number like an age would also match timings such as duration_ms.
+SECRETS = ["Ramesh Kumar", "Mehta", "meh", "Mere bete", "haan theek", "Zyxwv"]
 
 
 def test_flow_logs_contain_no_patient_data(patient: Patient, caplog) -> None:  # type: ignore[no-untyped-def]
@@ -19,7 +20,7 @@ def test_flow_logs_contain_no_patient_data(patient: Patient, caplog) -> None:  #
                  files={"audio": ("c.webm", stt("haan theek hai"), "audio/webm")})
     patient.get("/doctors", params={"q": "meh"})
     patient.pick_doctor("DR-0002")
-    patient.post("/demographics", json={"name": "Ramesh Kumar", "age": 52, "sex": "male"})
+    patient.post("/demographics", json={"name": "Ramesh Kumar Zyxwv", "age": 52, "sex": "male"})
 
     formatter = JsonFormatter()
     lines = [formatter.format(r) for r in caplog.records]
@@ -27,7 +28,8 @@ def test_flow_logs_contain_no_patient_data(patient: Patient, caplog) -> None:  #
     assert any('"route": "/api/p/sessions/{session_id}/doctors"' in line for line in lines)
     blob = "\n".join(lines)
     for secret in SECRETS + [patient.id, patient.headers["X-Session-Token"]]:
-        assert secret not in blob, secret
+        leaking = [(r.name, r.threadName, r.getMessage()[:80]) for r in caplog.records if secret in formatter.format(r)]
+        assert secret not in blob, (secret, leaking)
     for line in lines:
         assert set(json.loads(line)) <= {"ts", "level", "logger", "msg", "event", "method", "route", "status",
                                           "duration_ms", "session_status", "count", "stage", "exc_type"}

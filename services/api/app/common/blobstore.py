@@ -11,6 +11,8 @@ class BlobStore(Protocol):
 
     async def delete_prefix(self, prefix: str) -> int: ...
 
+    async def delete_session_audio(self, hospital_id: str, session_id: str) -> int: ...
+
 
 class LocalBlobStore:
     def __init__(self, root: Path) -> None:
@@ -36,6 +38,19 @@ class LocalBlobStore:
 
         return await anyio.to_thread.run_sync(_delete)
 
+    async def delete_session_audio(self, hospital_id: str, session_id: str) -> int:
+        def _delete() -> int:
+            base = self.root / "audio" / hospital_id
+            n = 0
+            for d in base.glob(f"*/{session_id}") if base.exists() else []:
+                for f in d.rglob("*"):
+                    if f.is_file():
+                        f.unlink()
+                        n += 1
+            return n
+
+        return await anyio.to_thread.run_sync(_delete)
+
 
 class S3BlobStore:
     def __init__(self, bucket: str, kms_key_id: str) -> None:
@@ -58,6 +73,21 @@ class S3BlobStore:
             count = 0
             for page in self._s3.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix):
                 keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+                if keys:
+                    self._s3.delete_objects(Bucket=self.bucket, Delete={"Objects": keys})
+                    count += len(keys)
+            return count
+
+        return await anyio.to_thread.run_sync(_delete)
+
+    async def delete_session_audio(self, hospital_id: str, session_id: str) -> int:
+        import anyio
+
+        def _delete() -> int:
+            count = 0
+            prefix = f"audio/{hospital_id}/"
+            for page in self._s3.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix):
+                keys = [{"Key": o["Key"]} for o in page.get("Contents", []) if f"/{session_id}/" in o["Key"]]
                 if keys:
                     self._s3.delete_objects(Bucket=self.bucket, Delete={"Objects": keys})
                     count += len(keys)

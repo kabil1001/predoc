@@ -19,6 +19,10 @@ NEXT_PROMPT: dict[str, str] = {
     S.DEMOGRAPHICS: "ready_for_interview",
     S.DECLINED: "see_doctor_as_usual",
     S.EXPIRED: "session_expired",
+    S.INTERVIEW: "interview",
+    S.RECAP: "recap",
+    S.COMPLETE: "token",
+    S.ABANDONED: "session_ended",
 }
 
 # States in which the patient has consented (Article IV gate for anything mic-dependent).

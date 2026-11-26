@@ -1,0 +1,8 @@
+# Opening complaint (pa). Mocked STT text; expected findings after turn 1.
+id: pa-opening-01
+lang: pa
+patient: {age: 45, sex: male}
+turns:
+  - say: "ਦੋ ਦਿਨਾਂ ਤੋਂ ਬੁਖ਼ਾਰ ਹੈ"
+    expect_findings:
+      fever.present: true

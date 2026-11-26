@@ -11,6 +11,10 @@ from app.speech.provider import Transcript
 
 
 class FakeSpeechProvider:
+    # Not real audio: the app falls back to browser speech synthesis; no ffmpeg needed for JSON clips.
+    produces_audio = False
+    needs_normalised_audio = False
+
     async def transcribe(self, audio: bytes, lang_hint: str | None = None) -> Transcript:
         try:
             data = json.loads(audio.decode("utf-8"))

@@ -1,0 +1,8 @@
+# Opening complaint (pa). Mocked STT text; expected findings after turn 1.
+id: pa-opening-02
+lang: pa
+patient: {age: 45, sex: male}
+turns:
+  - say: "ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੈ"
+    expect_findings:
+      chest_pain.present: true

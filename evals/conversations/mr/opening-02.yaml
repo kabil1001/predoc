@@ -1,0 +1,9 @@
+# Opening complaint (mr). Mocked STT text; expected findings after turn 1.
+id: mr-opening-02
+lang: mr
+patient: {age: 45, sex: male}
+turns:
+  - say: "छातीत दुखतंय आणि धाप लागते"
+    expect_findings:
+      chest_pain.present: true
+      breathlessness.present: true

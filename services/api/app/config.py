@@ -27,6 +27,9 @@ class Settings(BaseSettings):
         default=SecretStr(""), validation_alias=AliasChoices("ANTHROPIC_API_KEY", "PREDOC_ANTHROPIC_API_KEY")
     )
     anthropic_model: str = "claude-opus-5-5"
+    # "auto" = Claude when ANTHROPIC_API_KEY is set, otherwise the offline dev model;
+    # "claude" or "offline" force one. Production must run "claude" (Article III needs translation).
+    turn_model: str = "auto"
 
     # Blob storage for audio clips: "local" (dev/test) or "s3".
     blob_store: str = "local"

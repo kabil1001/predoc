@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.db import make_engine
 from app.doctors.models import Doctor, QuestionSet, QuestionSetStatus
 from app.hospitals.models import Department, Hospital
+from app.question_sets.starter import load_into_set, read_starter
 
 
 async def seed_hospital(db: AsyncSession, path: Path) -> Hospital:
@@ -43,16 +44,24 @@ async def seed_hospital(db: AsyncSession, path: Path) -> Hospital:
         db.add(doctor)
         await db.flush()
         if doc.get("published"):
-            db.add(QuestionSet(id=uuid.uuid4(), doctor_id=doctor.id, status=QuestionSetStatus.PUBLISHED,
-                               published_at=utcnow(), copied_from="general-medicine@starter"))
+            key = depts[doc["department"]].starter_set_key or "general-medicine"
+            starter = await read_starter(path.parents[1] / "starter-sets" / f"{key}.yaml")
+            qs = QuestionSet(id=uuid.uuid4(), doctor_id=doctor.id, status=QuestionSetStatus.PUBLISHED,
+                             published_at=utcnow(), copied_from=f"{key}@{starter['_meta']['version']}",
+                             history_relevance=starter.get("history_relevance", {}))
+            db.add(qs)
+            await db.flush()
+            await load_into_set(db, qs.id, starter)
     await db.commit()
     return hospital
 
 
 async def reset(db: AsyncSession) -> None:
-    from app.intake.models import Consent, IntakeSession
+    from app.intake.models import Consent, Finding, IdempotencyRecord, IntakeSession, Turn
+    from app.question_sets.models import Question, QuestionTranslation
 
-    for model in (Consent, IntakeSession, QuestionSet, Doctor, Department, Hospital):
+    for model in (IdempotencyRecord, Finding, Turn, Consent, IntakeSession, QuestionTranslation, Question,
+                  QuestionSet, Doctor, Department, Hospital):
         await db.execute(delete(model))
     await db.commit()
 

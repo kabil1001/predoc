@@ -1,0 +1,8 @@
+# Opening complaint (od). Mocked STT text; expected findings after turn 1.
+id: od-opening-01
+lang: od
+patient: {age: 45, sex: male}
+turns:
+  - say: "ତିନି ଦିନ ହେଲା ଜ୍ୱର"
+    expect_findings:
+      fever.present: true

@@ -1,0 +1,321 @@
+_meta:
+  key: general-medicine
+  version: 1
+  source: PREDOC_PROTOTYPE_BUILDER_PROMPT.md §2 (en/hi master). Other languages machine-drafted; needs_review until a native speaker signs off (feature 005 lets each doctor edit them).
+  needs_review_languages:
+  - bn
+  - mr
+  - te
+  - ta
+  - gu
+  - kn
+  - ml
+  - pa
+  - od
+history_relevance:
+  history.heart_attack_stroke:
+  - chest_pain
+questions:
+- id: q01
+  group: opening
+  fact_key: chief_complaint
+  answer_type: free_text
+  locked: false
+  always_ask: true
+  priority: 1
+  text:
+    en: Please tell me what problem brings you here today.
+    hi: बताइए, आज आप किस तकलीफ़ के लिए आए हैं?
+    bn: বলুন, আজ কোন সমস্যার জন্য এসেছেন?
+    mr: सांगा, आज कोणत्या त्रासासाठी आला आहात?
+    te: చెప్పండి, ఈ రోజు ఏ సమస్య కోసం వచ్చారు?
+    ta: சொல்லுங்கள், இன்று என்ன பிரச்சனைக்காக வந்தீர்கள்?
+    gu: કહો, આજે કઈ તકલીફ માટે આવ્યા છો?
+    kn: ಹೇಳಿ, ಇಂದು ಯಾವ ತೊಂದರೆಗಾಗಿ ಬಂದಿದ್ದೀರಿ?
+    ml: പറയൂ, ഇന്ന് എന്ത് പ്രശ്നത്തിനാണ് വന്നത്?
+    pa: ਦੱਸੋ, ਅੱਜ ਕਿਸ ਤਕਲੀਫ਼ ਲਈ ਆਏ ਹੋ?
+    od: କୁହନ୍ତୁ, ଆଜି କେଉଁ ସମସ୍ୟା ପାଇଁ ଆସିଛନ୍ତି?
+- id: q02
+  group: symptom_followup
+  fact_key: '{symptom}.duration'
+  answer_type: duration
+  locked: false
+  always_ask: false
+  priority: 2
+  text:
+    en: Since when have you had this?
+    hi: यह तकलीफ़ कब से है?
+    bn: এই সমস্যা কবে থেকে?
+    mr: हा त्रास कधीपासून आहे?
+    te: ఈ సమస్య ఎప్పటి నుండి ఉంది?
+    ta: இந்தப் பிரச்சனை எப்போதிலிருந்து இருக்கிறது?
+    gu: આ તકલીફ ક્યારથી છે?
+    kn: ಈ ತೊಂದರೆ ಯಾವಾಗಿನಿಂದ ಇದೆ?
+    ml: ഈ പ്രശ്നം എപ്പോൾ മുതലാണ്?
+    pa: ਇਹ ਤਕਲੀਫ਼ ਕਦੋਂ ਤੋਂ ਹੈ?
+    od: ଏହି ସମସ୍ୟା କେବେଠାରୁ ଅଛି?
+  symptom_keys:
+  - '*'
+- id: q03
+  group: symptom_followup
+  fact_key: '{symptom}.severity'
+  answer_type: scale_0_10
+  locked: false
+  always_ask: false
+  priority: 3
+  text:
+    en: How bad is it, from 0 to 10? 10 is the worst.
+    hi: 0 से 10 में कितना ज़्यादा है? 10 मतलब सबसे ज़्यादा।
+    bn: ০ থেকে ১০-এর মধ্যে কতটা বেশি? ১০ মানে সবচেয়ে বেশি।
+    mr: 0 ते 10 मध्ये किती जास्त आहे? 10 म्हणजे सर्वात जास्त.
+    te: 0 నుండి 10 లో ఎంత ఎక్కువగా ఉంది? 10 అంటే చాలా ఎక్కువ.
+    ta: 0 முதல் 10-ல் எவ்வளவு அதிகம்? 10 என்றால் மிக அதிகம்.
+    gu: 0 થી 10 માં કેટલી વધારે છે? 10 એટલે સૌથી વધારે.
+    kn: 0 ರಿಂದ 10 ರಲ್ಲಿ ಎಷ್ಟು ಹೆಚ್ಚಿದೆ? 10 ಅಂದರೆ ಅತಿ ಹೆಚ್ಚು.
+    ml: 0 മുതൽ 10 വരെയിൽ എത്രയുണ്ട്? 10 എന്നാൽ ഏറ്റവും കൂടുതൽ.
+    pa: 0 ਤੋਂ 10 ਵਿੱਚ ਕਿੰਨੀ ਜ਼ਿਆਦਾ ਹੈ? 10 ਮਤਲਬ ਸਭ ਤੋਂ ਜ਼ਿਆਦਾ।
+    od: 0 ରୁ 10 ମଧ୍ୟରେ କେତେ ଅଧିକ? 10 ମାନେ ସବୁଠାରୁ ଅଧିକ।
+  symptom_keys:
+  - '*'
+- id: q04
+  group: symptom_followup
+  fact_key: chest_pain.radiation
+  answer_type: yes_no
+  locked: false
+  always_ask: false
+  priority: 4
+  text:
+    en: Does the pain go to your arm, jaw or back?
+    hi: क्या दर्द हाथ, जबड़े या पीठ की तरफ़ जाता है?
+    bn: ব্যথা কি হাত, চোয়াল বা পিঠের দিকে যায়?
+    mr: दुखणे हात, जबडा किंवा पाठीकडे जाते का?
+    te: నొప్పి చేయి, దవడ లేదా వీపు వైపు వెళ్తుందా?
+    ta: வலி கை, தாடை அல்லது முதுகு பக்கம் பரவுகிறதா?
+    gu: દુખાવો હાથ, જડબા કે પીઠ તરફ જાય છે?
+    kn: ನೋವು ಕೈ, ದವಡೆ ಅಥವಾ ಬೆನ್ನಿನ ಕಡೆಗೆ ಹೋಗುತ್ತದೆಯೇ?
+    ml: വേദന കൈയിലേക്കോ താടിയിലേക്കോ പുറത്തേക്കോ പോകുന്നുണ്ടോ?
+    pa: ਕੀ ਦਰਦ ਬਾਂਹ, ਜਬਾੜੇ ਜਾਂ ਪਿੱਠ ਵੱਲ ਜਾਂਦਾ ਹੈ?
+    od: ଯନ୍ତ୍ରଣା ହାତ, ଜହ୍ନି କିମ୍ବା ପିଠି ଆଡ଼କୁ ଯାଏ କି?
+  symptom_keys:
+  - chest_pain
+- id: q05
+  group: related_symptom
+  fact_key: sweating.present
+  answer_type: yes_no
+  locked: false
+  always_ask: false
+  priority: 5
+  text:
+    en: Are you sweating with the pain?
+    hi: क्या दर्द के साथ पसीना आता है?
+    bn: ব্যথার সঙ্গে কি ঘাম হয়?
+    mr: दुखण्यासोबत घाम येतो का?
+    te: నొప్పితో పాటు చెమట పడుతుందా?
+    ta: வலியுடன் வியர்க்கிறதா?
+    gu: દુખાવા સાથે પરસેવો થાય છે?
+    kn: ನೋವಿನ ಜೊತೆ ಬೆವರು ಬರುತ್ತದೆಯೇ?
+    ml: വേദനയോടൊപ്പം വിയർക്കുന്നുണ്ടോ?
+    pa: ਕੀ ਦਰਦ ਨਾਲ ਪਸੀਨਾ ਆਉਂਦਾ ਹੈ?
+    od: ଯନ୍ତ୍ରଣା ସହ ଝାଳ ବାହାରେ କି?
+  symptom_keys:
+  - chest_pain
+- id: q06
+  group: related_symptom
+  fact_key: breathlessness.present
+  answer_type: yes_no
+  locked: false
+  always_ask: false
+  priority: 6
+  text:
+    en: Do you feel short of breath?
+    hi: क्या साँस फूलती है?
+    bn: শ্বাসকষ্ট হয় কি?
+    mr: धाप लागते का?
+    te: ఆయాసం వస్తుందా?
+    ta: மூச்சு வாங்குகிறதா?
+    gu: શ્વાસ ચડે છે?
+    kn: ಉಸಿರಾಟದ ತೊಂದರೆ ಇದೆಯೇ?
+    ml: ശ്വാസം മുട്ടുന്നുണ്ടോ?
+    pa: ਕੀ ਸਾਹ ਚੜ੍ਹਦਾ ਹੈ?
+    od: ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ହୁଏ କି?
+  symptom_keys:
+  - chest_pain
+  - cough
+  - fever
+- id: q07
+  group: symptom_followup
+  fact_key: fever.temperature_known
+  answer_type: free_text
+  locked: false
+  always_ask: false
+  priority: 7
+  text:
+    en: Did you check the fever? How high was it?
+    hi: क्या बुखार नापा था? कितना था?
+    bn: জ্বর মেপেছিলেন? কত ছিল?
+    mr: ताप मोजला होता का? किती होता?
+    te: జ్వరం చూసుకున్నారా? ఎంత ఉంది?
+    ta: காய்ச்சலை அளந்தீர்களா? எவ்வளவு இருந்தது?
+    gu: તાવ માપ્યો હતો? કેટલો હતો?
+    kn: ಜ್ವರ ಅಳೆದಿದ್ದೀರಾ? ಎಷ್ಟಿತ್ತು?
+    ml: പനി അളന്നോ? എത്രയുണ്ടായിരുന്നു?
+    pa: ਕੀ ਬੁਖ਼ਾਰ ਮਾਪਿਆ ਸੀ? ਕਿੰਨਾ ਸੀ?
+    od: ଜ୍ୱର ମାପିଥିଲେ କି? କେତେ ଥିଲା?
+  symptom_keys:
+  - fever
+- id: q08
+  group: safety
+  fact_key: medicines.current
+  answer_type: free_text
+  locked: true
+  always_ask: true
+  priority: 8
+  text:
+    en: Are you taking any medicines right now?
+    hi: क्या आप अभी कोई दवा ले रहे हैं?
+    bn: আপনি কি এখন কোনো ওষুধ খাচ্ছেন?
+    mr: तुम्ही आत्ता कोणते औषध घेत आहात का?
+    te: మీరు ఇప్పుడు ఏవైనా మందులు వాడుతున్నారా?
+    ta: நீங்கள் இப்போது ஏதாவது மருந்து சாப்பிடுகிறீர்களா?
+    gu: શું તમે અત્યારે કોઈ દવા લો છો?
+    kn: ನೀವು ಈಗ ಯಾವುದಾದರೂ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀರಾ?
+    ml: നിങ്ങൾ ഇപ്പോൾ എന്തെങ്കിലും മരുന്ന് കഴിക്കുന്നുണ്ടോ?
+    pa: ਕੀ ਤੁਸੀਂ ਹੁਣ ਕੋਈ ਦਵਾਈ ਲੈ ਰਹੇ ਹੋ?
+    od: ଆପଣ ଏବେ କିଛି ଔଷଧ ନେଉଛନ୍ତି କି?
+- id: q09
+  group: safety
+  fact_key: allergy.drug
+  answer_type: free_text
+  locked: true
+  always_ask: true
+  priority: 9
+  text:
+    en: Are you allergic to any medicine?
+    hi: क्या किसी दवा से आपको एलर्जी है?
+    bn: কোনো ওষুধে কি আপনার অ্যালার্জি আছে?
+    mr: कोणत्या औषधाची तुम्हाला ॲलर्जी आहे का?
+    te: ఏదైనా మందు వల్ల మీకు అలర్జీ ఉందా?
+    ta: ஏதாவது மருந்தால் உங்களுக்கு ஒவ்வாமை இருக்கிறதா?
+    gu: શું કોઈ દવાથી તમને એલર્જી છે?
+    kn: ಯಾವುದಾದರೂ ಔಷಧಿಯಿಂದ ನಿಮಗೆ ಅಲರ್ಜಿ ಇದೆಯೇ?
+    ml: ഏതെങ്കിലും മരുന്നിനോട് നിങ്ങൾക്ക് അലർജിയുണ്ടോ?
+    pa: ਕੀ ਕਿਸੇ ਦਵਾਈ ਤੋਂ ਤੁਹਾਨੂੰ ਐਲਰਜੀ ਹੈ?
+    od: କୌଣସି ଔଷଧରେ ଆପଣଙ୍କୁ ଆଲର୍ଜି ଅଛି କି?
+- id: q10
+  group: safety
+  fact_key: pregnancy.current
+  answer_type: yes_no
+  locked: true
+  always_ask: true
+  priority: 10
+  text:
+    en: Are you pregnant, or could you be?
+    hi: क्या आप गर्भवती हैं, या हो सकती हैं?
+    bn: আপনি কি গর্ভবতী, বা হতে পারেন?
+    mr: तुम्ही गरोदर आहात का, किंवा असू शकता का?
+    te: మీరు గర్భవతిగా ఉన్నారా, లేదా ఉండే అవకాశం ఉందా?
+    ta: நீங்கள் கர்ப்பமாக இருக்கிறீர்களா, அல்லது இருக்கக்கூடுமா?
+    gu: શું તમે ગર્ભવતી છો, કે હોઈ શકો?
+    kn: ನೀವು ಗರ್ಭಿಣಿಯೇ, ಅಥವಾ ಆಗಿರಬಹುದೇ?
+    ml: നിങ്ങൾ ഗർഭിണിയാണോ, അല്ലെങ്കിൽ ആകാൻ സാധ്യതയുണ്ടോ?
+    pa: ਕੀ ਤੁਸੀਂ ਗਰਭਵਤੀ ਹੋ, ਜਾਂ ਹੋ ਸਕਦੇ ਹੋ?
+    od: ଆପଣ ଗର୍ଭବତୀ କି, କିମ୍ବା ହୋଇପାରନ୍ତି କି?
+  condition:
+    sex: female
+    age_min: 12
+    age_max: 50
+- id: q11
+  group: safety
+  fact_key: conditions.diabetes_bp
+  answer_type: free_text
+  locked: false
+  always_ask: true
+  priority: 11
+  text:
+    en: Do you have sugar or BP?
+    hi: क्या आपको शुगर या बीपी है?
+    bn: আপনার কি সুগার বা প্রেশার আছে?
+    mr: तुम्हाला शुगर किंवा बीपी आहे का?
+    te: మీకు షుగర్ లేదా బీపీ ఉందా?
+    ta: உங்களுக்கு சுகர் அல்லது பிபி இருக்கிறதா?
+    gu: શું તમને સુગર કે બીપી છે?
+    kn: ನಿಮಗೆ ಶುಗರ್ ಅಥವಾ ಬಿಪಿ ಇದೆಯೇ?
+    ml: നിങ്ങൾക്ക് ഷുഗറോ ബിപിയോ ഉണ്ടോ?
+    pa: ਕੀ ਤੁਹਾਨੂੰ ਸ਼ੂਗਰ ਜਾਂ ਬੀਪੀ ਹੈ?
+    od: ଆପଣଙ୍କର ସୁଗାର କିମ୍ବା ବିପି ଅଛି କି?
+- id: q12
+  group: history
+  fact_key: history.heart_attack_stroke
+  answer_type: yes_no
+  locked: false
+  always_ask: false
+  priority: 12
+  text:
+    en: Have you ever had a heart attack or stroke?
+    hi: क्या आपको कभी हार्ट अटैक या लकवा हुआ है?
+    bn: আপনার কি কখনো হার্ট অ্যাটাক বা স্ট্রোক হয়েছে?
+    mr: तुम्हाला कधी हार्ट अटॅक किंवा लकवा झाला आहे का?
+    te: మీకు ఎప్పుడైనా హార్ట్ అటాక్ లేదా పక్షవాతం వచ్చిందా?
+    ta: உங்களுக்கு எப்போதாவது ஹார்ட் அட்டாக் அல்லது பக்கவாதம் வந்திருக்கிறதா?
+    gu: શું તમને ક્યારેય હાર્ટ એટેક કે લકવો થયો છે?
+    kn: ನಿಮಗೆ ಎಂದಾದರೂ ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್ ಅಥವಾ ಪಾರ್ಶ್ವವಾಯು ಆಗಿದೆಯೇ?
+    ml: നിങ്ങൾക്ക് എപ്പോഴെങ്കിലും ഹാർട്ട് അറ്റാക്കോ പക്ഷാഘാതമോ വന്നിട്ടുണ്ടോ?
+    pa: ਕੀ ਤੁਹਾਨੂੰ ਕਦੇ ਹਾਰਟ ਅਟੈਕ ਜਾਂ ਅਧਰੰਗ ਹੋਇਆ ਹੈ?
+    od: ଆପଣଙ୍କର କେବେ ହାର୍ଟ ଆଟାକ କିମ୍ବା ପକ୍ଷାଘାତ ହୋଇଛି କି?
+- id: q13
+  group: history
+  fact_key: history.surgery_admission
+  answer_type: yes_no
+  locked: false
+  always_ask: true
+  priority: 13
+  text:
+    en: Have you had any operation or hospital stay before?
+    hi: क्या पहले कभी ऑपरेशन हुआ या अस्पताल में भर्ती हुए?
+    bn: আগে কি কোনো অপারেশন হয়েছে বা হাসপাতালে ভর্তি ছিলেন?
+    mr: आधी कधी ऑपरेशन झाले किंवा हॉस्पिटलमध्ये दाखल झाला होता का?
+    te: ఇంతకు ముందు ఏదైనా ఆపరేషన్ జరిగిందా లేదా ఆసుపత్రిలో చేరారా?
+    ta: இதற்கு முன் ஏதாவது ஆபரேஷன் நடந்ததா அல்லது மருத்துவமனையில் சேர்ந்தீர்களா?
+    gu: પહેલાં ક્યારેય ઓપરેશન થયું કે હૉસ્પિટલમાં દાખલ થયા હતા?
+    kn: ಹಿಂದೆ ಯಾವುದಾದರೂ ಆಪರೇಷನ್ ಆಗಿದೆಯೇ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ದಾಖಲಾಗಿದ್ದಿರಾ?
+    ml: മുമ്പ് എന്തെങ്കിലും ഓപ്പറേഷൻ നടന്നോ ആശുപത്രിയിൽ കിടന്നോ?
+    pa: ਕੀ ਪਹਿਲਾਂ ਕਦੇ ਅਪਰੇਸ਼ਨ ਹੋਇਆ ਜਾਂ ਹਸਪਤਾਲ ਵਿੱਚ ਦਾਖ਼ਲ ਹੋਏ?
+    od: ପୂର୍ବରୁ କେବେ ଅପରେସନ ହୋଇଛି କିମ୍ବା ହସ୍ପିଟାଲରେ ଭର୍ତ୍ତି ହୋଇଥିଲେ କି?
+- id: q14
+  group: history
+  fact_key: tobacco_alcohol
+  answer_type: free_text
+  locked: false
+  always_ask: true
+  priority: 14
+  text:
+    en: Do you smoke, chew tobacco or drink alcohol?
+    hi: क्या आप बीड़ी-सिगरेट, तंबाकू या शराब लेते हैं?
+    bn: আপনি কি বিড়ি-সিগারেট, তামাক বা মদ খান?
+    mr: तुम्ही बिडी-सिगारेट, तंबाखू किंवा दारू घेता का?
+    te: మీరు బీడీ-సిగరెట్, పొగాకు లేదా మద్యం తీసుకుంటారా?
+    ta: நீங்கள் பீடி-சிகரெட், புகையிலை அல்லது மது பயன்படுத்துகிறீர்களா?
+    gu: શું તમે બીડી-સિગારેટ, તમાકુ કે દારૂ લો છો?
+    kn: ನೀವು ಬೀಡಿ-ಸಿಗರೇಟ್, ತಂಬಾಕು ಅಥವಾ ಮದ್ಯ ಸೇವಿಸುತ್ತೀರಾ?
+    ml: നിങ്ങൾ ബീഡി-സിഗരറ്റ്, പുകയില അല്ലെങ്കിൽ മദ്യം ഉപയോഗിക്കാറുണ്ടോ?
+    pa: ਕੀ ਤੁਸੀਂ ਬੀੜੀ-ਸਿਗਰਟ, ਤੰਬਾਕੂ ਜਾਂ ਸ਼ਰਾਬ ਲੈਂਦੇ ਹੋ?
+    od: ଆପଣ ବିଡ଼ି-ସିଗାରେଟ, ତମାଖୁ କିମ୍ବା ମଦ ନିଅନ୍ତି କି?
+- id: q15
+  group: concern
+  fact_key: concern
+  answer_type: free_text
+  locked: false
+  always_ask: true
+  priority: 15
+  text:
+    en: What worries you most about this problem?
+    hi: इस तकलीफ़ को लेकर आपको सबसे ज़्यादा किस बात की चिंता है?
+    bn: এই সমস্যা নিয়ে আপনার সবচেয়ে বেশি চিন্তা কী?
+    mr: या त्रासाबद्दल तुम्हाला सर्वात जास्त कशाची काळजी वाटते?
+    te: ఈ సమస్య గురించి మిమ్మల్ని ఎక్కువగా ఏది ఆందోళనపరుస్తోంది?
+    ta: இந்தப் பிரச்சனை பற்றி உங்களுக்கு மிகவும் கவலை எது?
+    gu: આ તકલીફ વિશે તમને સૌથી વધારે શેની ચિંતા છે?
+    kn: ಈ ತೊಂದರೆಯ ಬಗ್ಗೆ ನಿಮಗೆ ಹೆಚ್ಚು ಚಿಂತೆ ಏನು?
+    ml: ഈ പ്രശ്നത്തെക്കുറിച്ച് നിങ്ങളെ ഏറ്റവും കൂടുതൽ വിഷമിപ്പിക്കുന്നത് എന്താണ്?
+    pa: ਇਸ ਤਕਲੀਫ਼ ਬਾਰੇ ਤੁਹਾਨੂੰ ਸਭ ਤੋਂ ਵੱਧ ਕਿਸ ਗੱਲ ਦੀ ਚਿੰਤਾ ਹੈ?
+    od: ଏହି ସମସ୍ୟା ବିଷୟରେ ଆପଣଙ୍କୁ ସବୁଠାରୁ ଅଧିକ କେଉଁ କଥାର ଚିନ୍ତା?

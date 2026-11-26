@@ -1,0 +1,8 @@
+# Opening complaint (te). Mocked STT text; expected findings after turn 1.
+id: te-opening-01
+lang: te
+patient: {age: 45, sex: male}
+turns:
+  - say: "మూడు రోజులుగా జ్వరం ఉంది"
+    expect_findings:
+      fever.present: true

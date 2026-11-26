@@ -1,0 +1,8 @@
+# Opening complaint (kn). Mocked STT text; expected findings after turn 1.
+id: kn-opening-02
+lang: kn
+patient: {age: 45, sex: male}
+turns:
+  - say: "ಎದೆ ನೋವು ಇದೆ"
+    expect_findings:
+      chest_pain.present: true

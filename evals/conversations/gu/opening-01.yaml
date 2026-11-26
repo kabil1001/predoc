@@ -1,0 +1,8 @@
+# Opening complaint (gu). Mocked STT text; expected findings after turn 1.
+id: gu-opening-01
+lang: gu
+patient: {age: 45, sex: male}
+turns:
+  - say: "બે દિવસથી તાવ છે"
+    expect_findings:
+      fever.present: true

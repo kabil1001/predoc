@@ -16,6 +16,9 @@ _FROM_SARVAM = {v: k for k, v in _TO_SARVAM.items()}
 
 
 class SarvamProvider:
+    produces_audio = True
+    needs_normalised_audio = True
+
     def __init__(self, api_key: str, base_url: str, timeout_s: float = 5.0) -> None:
         self._client = httpx.AsyncClient(
             base_url=base_url, headers={"api-subscription-key": api_key}, timeout=timeout_s

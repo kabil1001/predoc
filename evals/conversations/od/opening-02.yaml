@@ -1,0 +1,8 @@
+# Opening complaint (od). Mocked STT text; expected findings after turn 1.
+id: od-opening-02
+lang: od
+patient: {age: 45, sex: male}
+turns:
+  - say: "ଛାତି ଯନ୍ତ୍ରଣା ହେଉଛି"
+    expect_findings:
+      chest_pain.present: true

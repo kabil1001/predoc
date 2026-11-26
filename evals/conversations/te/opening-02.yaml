@@ -1,0 +1,8 @@
+# Opening complaint (te). Mocked STT text; expected findings after turn 1.
+id: te-opening-02
+lang: te
+patient: {age: 45, sex: male}
+turns:
+  - say: "ఛాతీ నొప్పి ఉంది"
+    expect_findings:
+      chest_pain.present: true

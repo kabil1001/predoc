@@ -1,0 +1,8 @@
+# Opening complaint (en). Mocked STT text; expected findings after turn 1.
+id: en-opening-02
+lang: en
+patient: {age: 45, sex: male}
+turns:
+  - say: "I have chest pain going to my left arm since this morning"
+    expect_findings:
+      chest_pain.present: true

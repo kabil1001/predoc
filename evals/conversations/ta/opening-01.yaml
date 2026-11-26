@@ -1,0 +1,8 @@
+# Opening complaint (ta). Mocked STT text; expected findings after turn 1.
+id: ta-opening-01
+lang: ta
+patient: {age: 45, sex: male}
+turns:
+  - say: "மூன்று நாளாக காய்ச்சல்"
+    expect_findings:
+      fever.present: true

@@ -17,6 +17,9 @@ class FunnelStage(enum.StrEnum):
     DOCTOR_SELECT = "DOCTOR_SELECT"
     NEEDS_GUARDIAN = "NEEDS_GUARDIAN"
     DEMOGRAPHICS = "DEMOGRAPHICS"
+    INTERVIEW = "INTERVIEW"
+    RECAP = "RECAP"
+    COMPLETE = "COMPLETE"
 
 
 def record_funnel(stage: FunnelStage) -> None:

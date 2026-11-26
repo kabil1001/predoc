@@ -1,0 +1,9 @@
+# Opening complaint (bn). Mocked STT text; expected findings after turn 1.
+id: bn-opening-01
+lang: bn
+patient: {age: 45, sex: male}
+turns:
+  - say: "তিন দিন ধরে জ্বর আর কাশি"
+    expect_findings:
+      fever.present: true
+      cough.present: true

@@ -54,6 +54,7 @@ export interface paths {
         /**
          * Get Session
          * @description Resume: current state and the next fixed prompt to play (FR-009; 410 once expired).
+         *     From INTERVIEW on, also the pending prompt, recap or token (feature 002).
          */
         get: operations["get_session_api_p_sessions__session_id__get"];
         put?: never;
@@ -194,6 +195,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/p/sessions/{session_id}/interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Interview
+         * @description DEMOGRAPHICS → INTERVIEW handoff; afterwards re-issues the current prompt (T036).
+         */
+        post: operations["start_interview_api_p_sessions__session_id__interview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/p/sessions/{session_id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Turn
+         * @description One patient answer: a voice clip (multipart `audio`, optional `question_id`) or a tap
+         *     (JSON `{question_id, tap_value}`). FR-001–FR-010, FR-012–FR-018.
+         */
+        post: operations["post_turn_api_p_sessions__session_id__turns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/p/sessions/{session_id}/recap/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Recap
+         * @description Confirm → token (FR-011, FR-019); not confirmed → back to INTERVIEW for one correction.
+         */
+        post: operations["confirm_recap_api_p_sessions__session_id__recap_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/p/sessions/{session_id}/input-mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Input Mode
+         * @description The device can't record or recognise speech: every prompt now offers taps (research.md §8).
+         */
+        post: operations["set_input_mode_api_p_sessions__session_id__input_mode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/p/sessions/{session_id}/doctors": {
         parameters: {
             query?: never;
@@ -283,6 +365,11 @@ export interface components {
             doctor: components["schemas"]["DoctorBrief"];
             /** Next Prompt Id */
             next_prompt_id: string;
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /** Confirmed */
+            confirmed: boolean;
         };
         /**
          * ConsentMethod
@@ -386,6 +473,33 @@ export interface components {
             /** Prompt Audio Base Url */
             prompt_audio_base_url: string;
         };
+        /** InputModeIn */
+        InputModeIn: {
+            /**
+             * Input Mode
+             * @constant
+             */
+            input_mode: "tap";
+        };
+        /** InterviewOut */
+        InterviewOut: {
+            /** Status */
+            status: string;
+            prompt?: components["schemas"]["PromptOut"] | null;
+            recap?: components["schemas"]["RecapOut"] | null;
+            /** Urgent Alert */
+            urgent_alert?: boolean | null;
+            /** Elapsed Seconds */
+            elapsed_seconds?: number | null;
+            /** Time Limit Seconds */
+            time_limit_seconds?: number | null;
+            /** Token */
+            token?: string | null;
+            /** Token Caption */
+            token_caption?: string | null;
+            /** Token Audio Base64 */
+            token_audio_base64?: string | null;
+        };
         /** LanguageOut */
         LanguageOut: {
             /** Language */
@@ -425,6 +539,30 @@ export interface components {
             /** Transcript */
             transcript: string;
         };
+        /** PromptOut */
+        PromptOut: {
+            /** Caption */
+            caption: string;
+            /** Audio Base64 */
+            audio_base64?: string | null;
+            /** Question Id */
+            question_id?: string | null;
+            /**
+             * Input
+             * @default voice
+             * @enum {string}
+             */
+            input: "voice" | "voice_or_tap";
+            /** Tap Options */
+            tap_options?: components["schemas"]["TapOptionOut"][] | null;
+        };
+        /** RecapOut */
+        RecapOut: {
+            /** Caption */
+            caption: string;
+            /** Audio Base64 */
+            audio_base64?: string | null;
+        };
         /** SessionOut */
         SessionOut: {
             /** Status */
@@ -438,6 +576,24 @@ export interface components {
             /** Caregiver Relation */
             caregiver_relation: string | null;
             doctor?: components["schemas"]["DoctorBrief"] | null;
+            /** Prompt */
+            prompt?: {
+                [key: string]: unknown;
+            } | null;
+            /** Recap */
+            recap?: {
+                [key: string]: unknown;
+            } | null;
+            /** Elapsed Seconds */
+            elapsed_seconds?: number | null;
+            /** Time Limit Seconds */
+            time_limit_seconds?: number | null;
+            /** Token */
+            token?: string | null;
+            /** Token Caption */
+            token_caption?: string | null;
+            /** Token Audio Base64 */
+            token_audio_base64?: string | null;
         };
         /** SpeakerOut */
         SpeakerOut: {
@@ -449,6 +605,13 @@ export interface components {
             status: string;
             /** Next Prompt Id */
             next_prompt_id: string;
+        };
+        /** TapOptionOut */
+        TapOptionOut: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -783,6 +946,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ParsedField"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_interview_api_p_sessions__session_id__interview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_turn_api_p_sessions__session_id__turns_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_recap_api_p_sessions__session_id__recap_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_input_mode_api_p_sessions__session_id__input_mode_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputModeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewOut"];
                 };
             };
             /** @description Validation Error */

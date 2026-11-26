@@ -1,0 +1,8 @@
+# Opening complaint (bn). Mocked STT text; expected findings after turn 1.
+id: bn-opening-02
+lang: bn
+patient: {age: 45, sex: male}
+turns:
+  - say: "বুকে ব্যথা হচ্ছে"
+    expect_findings:
+      chest_pain.present: true

@@ -1,0 +1,8 @@
+# Opening complaint (ml). Mocked STT text; expected findings after turn 1.
+id: ml-opening-02
+lang: ml
+patient: {age: 45, sex: male}
+turns:
+  - say: "നെഞ്ചുവേദനയുണ്ട്"
+    expect_findings:
+      chest_pain.present: true

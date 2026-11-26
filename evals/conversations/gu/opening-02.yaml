@@ -1,0 +1,8 @@
+# Opening complaint (gu). Mocked STT text; expected findings after turn 1.
+id: gu-opening-02
+lang: gu
+patient: {age: 45, sex: male}
+turns:
+  - say: "છાતીમાં દુખાવો થાય છે"
+    expect_findings:
+      chest_pain.present: true

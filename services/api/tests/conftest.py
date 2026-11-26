@@ -182,3 +182,98 @@ def pytest_configure(config) -> None:  # type: ignore[no-untyped-def]
         tags |= set(re.findall(r"@([A-Za-z][\w-]+)", feature.read_text(encoding="utf-8")))
     for tag in sorted(tags):
         config.addinivalue_line("markers", f"{tag}: requirement traceability tag")
+
+
+# ---- feature 002 harness (T017) ---------------------------------------------------------------
+
+from app.ai.schemas import FindingUpdate, Intents, TurnResult  # noqa: E402
+from app.ai.turn import ModelUnavailable, RecapRequest, TurnOutcome, TurnRequest  # noqa: E402
+
+
+class FakeTurnModel:
+    """Replays scripted model outputs; records every request. An entry can be a TurnResult, the
+    string "refuse", or "unavailable". When the script runs out it defers to the offline model."""
+
+    name = "fake"
+
+    def __init__(self) -> None:
+        from app.ai.offline import OfflineTurnModel
+
+        self.script: list[object] = []
+        self.requests: list[TurnRequest] = []
+        self.recap_text: str | None = None
+        self._offline = OfflineTurnModel()
+
+    async def turn(self, req: TurnRequest) -> TurnOutcome:
+        self.requests.append(req)
+        if not self.script:
+            return await self._offline.turn(req)
+        item = self.script.pop(0)
+        if item == "refuse":
+            return TurnOutcome(result=None, refused=True, model="fake")
+        if item == "unavailable":
+            raise ModelUnavailable("timeout")
+        assert isinstance(item, TurnResult)
+        return TurnOutcome(result=item, model="fake")
+
+    async def recap(self, req: RecapRequest) -> str | None:
+        return self.recap_text
+
+
+def model_says(utterance_en: str, findings: list[dict] | None = None, next_question_id: str | None = None,
+               reply_text: str = "", **intents: bool) -> TurnResult:
+    return TurnResult(
+        utterance_en=utterance_en,
+        findings=[FindingUpdate(**{"status": "answered", "evidence_quote_en": utterance_en, "value_text_en": "", **f})
+                  for f in findings or []],
+        intents=Intents(**intents), next_action="ask", next_question_id=next_question_id, reply_text=reply_text,
+    )
+
+
+@pytest.fixture
+def fake_model(client: TestClient) -> FakeTurnModel:
+    model = FakeTurnModel()
+    client.app.state.turn_model = model  # type: ignore[attr-defined]
+    return model
+
+
+class Interviewee(Patient):
+    """A patient who gets through feature 001 and then talks to PreDoc."""
+
+    def through_demographics(self, lang: str = "hi", sex: str = "male", age: float = 45, role: str = "patient",
+                             relation: str | None = None, doctor: str = "DR-0001") -> None:
+        self.scan()
+        assert self.choose_language(lang).status_code == 200
+        assert self.speaker(role, relation).status_code == 200
+        assert self.consent().status_code == 200
+        self.pick_doctor(doctor)
+        r = self.post("/demographics", json={"name": "Test Patient", "age": age, "sex": sex})
+        assert r.json()["status"] == "DEMOGRAPHICS", r.text
+
+    def start(self) -> dict:
+        r = self.post("/interview")
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    def say(self, text_: str, lang: str | None = None, confidence: float = 0.95, key: str | None = None):  # type: ignore[no-untyped-def]
+        headers = dict(self.headers)
+        if key:
+            headers["Idempotency-Key"] = key
+        lang = lang or self.get().json()["language"]
+        return self.c.post(self.url("/turns"), headers=headers,
+                           files={"audio": ("a.webm", stt(text_, lang, confidence), "audio/webm")})
+
+    def tap(self, value: str, question_id: str | None = None):  # type: ignore[no-untyped-def]
+        return self.post("/turns", json={"tap_value": value, "question_id": question_id})
+
+    def findings(self, engine) -> dict[str, dict]:  # type: ignore[no-untyped-def]
+        with engine.connect() as conn:
+            rows = conn.execute(text(
+                "select id, fact_key, kind, value, status, source_turn_ids, superseded_by from finding "
+                "where session_id = :s order by created_at"), {"s": self.id}).mappings().all()
+        return {r["fact_key"]: dict(r) for r in rows if r["superseded_by"] is None}
+
+
+@pytest.fixture
+def interviewee(client: TestClient, seeded: None) -> Interviewee:
+    return Interviewee(client)

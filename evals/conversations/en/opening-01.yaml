@@ -1,0 +1,9 @@
+# Opening complaint (en). Mocked STT text; expected findings after turn 1.
+id: en-opening-01
+lang: en
+patient: {age: 45, sex: male}
+turns:
+  - say: "Fever since three days and a bad cough"
+    expect_findings:
+      fever.present: true
+      cough.present: true

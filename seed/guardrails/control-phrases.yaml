@@ -1,0 +1,27 @@
+# "Repeat" and "I don't know" in every supported language (FR-009), checked before any AI call so
+# they work even when the model is slow or unavailable. Whole-utterance match after trimming
+# punctuation; romanised forms included because STT often returns them for mixed speech.
+repeat:
+  en: [repeat, say again, say that again, again please, pardon, what, sorry what, come again, once more]
+  hi: [फिर से बोलिए, दोबारा बोलिए, फिर से, दोबारा, क्या, क्या बोला, phir se, phir se boliye, dobara, dobara boliye, kya, kya bola, fir se]
+  bn: [আবার বলুন, আবার, কী বললেন, abar bolun, abar]
+  mr: [पुन्हा सांगा, पुन्हा, काय, punha sanga, punha]
+  te: [మళ్ళీ చెప్పండి, మళ్ళీ, ఏమిటి, malli cheppandi, malli]
+  ta: [மீண்டும் சொல்லுங்கள், மறுபடியும், என்ன, meendum sollunga, marupadiyum]
+  gu: [ફરી બોલો, ફરીથી, શું, fari bolo, farithi]
+  kn: [ಮತ್ತೆ ಹೇಳಿ, ಮತ್ತೊಮ್ಮೆ, ಏನು, matte heli, mattomme]
+  ml: [വീണ്ടും പറയൂ, ഒന്നുകൂടി, എന്ത്, veendum parayu, onnukoodi]
+  pa: [ਦੁਬਾਰਾ ਬੋਲੋ, ਫਿਰ ਤੋਂ, ਕੀ, dubara bolo, fir ton]
+  od: [ପୁଣି କୁହନ୍ତୁ, ପୁଣି ଥରେ, କ'ଣ, puni kuhantu, puni thare]
+dont_know:
+  en: [i don't know, i dont know, don't know, dont know, no idea, not sure, i am not sure, i'm not sure]
+  hi: [मुझे नहीं पता, पता नहीं, मालूम नहीं, नहीं मालूम, pata nahi, pata nahin, mujhe nahi pata, malum nahi, maloom nahi]
+  bn: [জানি না, আমি জানি না, jani na, ami jani na]
+  mr: [माहीत नाही, मला माहीत नाही, mahit nahi, mala mahit nahi]
+  te: [తెలియదు, నాకు తెలియదు, teliyadu, naaku teliyadu]
+  ta: [தெரியாது, எனக்குத் தெரியாது, theriyadhu, enakku theriyadhu]
+  gu: [ખબર નથી, મને ખબર નથી, khabar nathi, mane khabar nathi]
+  kn: [ಗೊತ್ತಿಲ್ಲ, ನನಗೆ ಗೊತ್ತಿಲ್ಲ, gottilla, nanage gottilla]
+  ml: [അറിയില്ല, എനിക്കറിയില്ല, ariyilla, enikkariyilla]
+  pa: [ਪਤਾ ਨਹੀਂ, ਮੈਨੂੰ ਨਹੀਂ ਪਤਾ, pata nahi, mainu nahi pata]
+  od: [ଜାଣିନାହିଁ, ମୁଁ ଜାଣିନାହିଁ, janinahi, mu janinahi]

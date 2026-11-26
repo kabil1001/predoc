@@ -1,0 +1,8 @@
+# Opening complaint (kn). Mocked STT text; expected findings after turn 1.
+id: kn-opening-01
+lang: kn
+patient: {age: 45, sex: male}
+turns:
+  - say: "ಮೂರು ದಿನದಿಂದ ಜ್ವರ ಇದೆ"
+    expect_findings:
+      fever.present: true

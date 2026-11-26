@@ -38,7 +38,7 @@ def configure_logging(level: int = logging.INFO) -> None:
     # Uvicorn's access log prints raw URLs with query strings (e.g. doctor search terms).
     logging.getLogger("uvicorn.access").disabled = True
     # httpx/httpcore log full URLs (query strings, session ids) at INFO, e.g. calls to Sarvam.
-    for noisy in ("httpx", "httpcore"):
+    for noisy in ("httpx", "httpcore", "httpx2", "httpcore2", "anthropic"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 

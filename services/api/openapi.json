@@ -96,7 +96,7 @@
           "patient"
         ],
         "summary": "Get Session",
-        "description": "Resume: current state and the next fixed prompt to play (FR-009; 410 once expired).",
+        "description": "Resume: current state and the next fixed prompt to play (FR-009; 410 once expired).\nFrom INTERVIEW on, also the pending prompt, recap or token (feature 002).",
         "operationId": "get_session_api_p_sessions__session_id__get",
         "parameters": [
           {
@@ -568,6 +568,282 @@
         }
       }
     },
+    "/api/p/sessions/{session_id}/interview": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Start Interview",
+        "description": "DEMOGRAPHICS → INTERVIEW handoff; afterwards re-issues the current prompt (T036).",
+        "operationId": "start_interview_api_p_sessions__session_id__interview_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/turns": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Post Turn",
+        "description": "One patient answer: a voice clip (multipart `audio`, optional `question_id`) or a tap\n(JSON `{question_id, tap_value}`). FR-001–FR-010, FR-012–FR-018.",
+        "operationId": "post_turn_api_p_sessions__session_id__turns_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/recap/confirm": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Confirm Recap",
+        "description": "Confirm → token (FR-011, FR-019); not confirmed → back to INTERVIEW for one correction.",
+        "operationId": "confirm_recap_api_p_sessions__session_id__recap_confirm_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/input-mode": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Set Input Mode",
+        "description": "The device can't record or recognise speech: every prompt now offers taps (research.md §8).",
+        "operationId": "set_input_mode_api_p_sessions__session_id__input_mode_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputModeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/p/sessions/{session_id}/doctors": {
       "get": {
         "tags": [
@@ -855,6 +1131,19 @@
         ],
         "title": "ConfirmDoctorOut"
       },
+      "ConfirmIn": {
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmed"
+        ],
+        "title": "ConfirmIn"
+      },
       "ConsentMethod": {
         "type": "string",
         "enum": [
@@ -1105,6 +1394,119 @@
         ],
         "title": "HospitalOut"
       },
+      "InputModeIn": {
+        "properties": {
+          "input_mode": {
+            "type": "string",
+            "const": "tap",
+            "title": "Input Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input_mode"
+        ],
+        "title": "InputModeIn"
+      },
+      "InterviewOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PromptOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "urgent_alert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgent Alert"
+          },
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Seconds"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          },
+          "token_caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Caption"
+          },
+          "token_audio_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Audio Base64"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "InterviewOut"
+      },
       "LanguageOut": {
         "properties": {
           "language": {
@@ -1229,6 +1631,88 @@
         ],
         "title": "ParsedField"
       },
+      "PromptOut": {
+        "properties": {
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          },
+          "audio_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Base64"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "input": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "voice_or_tap"
+            ],
+            "title": "Input",
+            "default": "voice"
+          },
+          "tap_options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TapOptionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tap Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caption"
+        ],
+        "title": "PromptOut"
+      },
+      "RecapOut": {
+        "properties": {
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          },
+          "audio_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Base64"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caption"
+        ],
+        "title": "RecapOut"
+      },
       "SessionOut": {
         "properties": {
           "status": {
@@ -1281,6 +1765,85 @@
                 "type": "null"
               }
             ]
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "recap": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recap"
+          },
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Seconds"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          },
+          "token_caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Caption"
+          },
+          "token_audio_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Audio Base64"
           }
         },
         "type": "object",
@@ -1334,6 +1897,24 @@
           "next_prompt_id"
         ],
         "title": "SpeakerOut"
+      },
+      "TapOptionOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "TapOptionOut"
       },
       "ValidationError": {
         "properties": {

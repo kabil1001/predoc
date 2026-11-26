@@ -5,9 +5,10 @@ questions); feature 001 only reads them."""
 import enum
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, exists, select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from app.common.mixins import IdMixin
@@ -27,6 +28,7 @@ class QuestionSet(IdMixin, Base):
     status: Mapped[str] = mapped_column(String(16), default=QuestionSetStatus.DRAFT)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     copied_from: Mapped[str | None] = mapped_column(Text, nullable=True)
+    history_relevance: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
 
 
 class Doctor(IdMixin, Base):

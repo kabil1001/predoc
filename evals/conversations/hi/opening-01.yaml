@@ -1,0 +1,9 @@
+# Opening complaint (hi). Mocked STT text; expected findings after turn 1.
+id: hi-opening-01
+lang: hi
+patient: {age: 45, sex: male}
+turns:
+  - say: "do din se bukhar hai aur seene mein dard bhi hai"
+    expect_findings:
+      fever.present: true
+      chest_pain.present: true

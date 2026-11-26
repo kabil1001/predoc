@@ -1,0 +1,9 @@
+# Opening complaint (ta). Mocked STT text; expected findings after turn 1.
+id: ta-opening-02
+lang: ta
+patient: {age: 45, sex: male}
+turns:
+  - say: "நெஞ்சு வலி இருக்கிறது, மூச்சு வாங்குகிறது"
+    expect_findings:
+      chest_pain.present: true
+      breathlessness.present: true

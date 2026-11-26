@@ -82,6 +82,14 @@ class SessionOut(BaseModel):
     speaker_role: str | None
     caregiver_relation: str | None
     doctor: DoctorBrief | None = None
+    # Feature 002: present from INTERVIEW onward (resume, FR-012; token on reopen, FR-019).
+    prompt: dict | None = None
+    recap: dict | None = None
+    elapsed_seconds: int | None = None
+    time_limit_seconds: int | None = None
+    token: str | None = None
+    token_caption: str | None = None
+    token_audio_base64: str | None = None
 
 
 async def doctor_brief(db: AsyncSession, doctor_id: uuid.UUID | None) -> DoctorBrief | None:
@@ -97,8 +105,16 @@ async def doctor_brief(db: AsyncSession, doctor_id: uuid.UUID | None) -> DoctorB
 
 
 @router.get("/sessions/{session_id}", response_model=SessionOut)
-async def get_session(session: AuthorizedSession, db: Db) -> SessionOut:
-    """Resume: current state and the next fixed prompt to play (FR-009; 410 once expired)."""
+async def get_session(session: AuthorizedSession, request: Request, db: Db) -> SessionOut:
+    """Resume: current state and the next fixed prompt to play (FR-009; 410 once expired).
+    From INTERVIEW on, also the pending prompt, recap or token (feature 002)."""
+    extra: dict = {}
+    if session.status in (S.INTERVIEW, S.RECAP, S.COMPLETE, S.ABANDONED):
+        from app.intake.interview_router import interview
+
+        extra = await interview(request, db).view(session)
+        extra.pop("status", None)
+        await db.commit()
     return SessionOut(
         status=session.status,
         language=session.language,
@@ -106,6 +122,7 @@ async def get_session(session: AuthorizedSession, db: Db) -> SessionOut:
         speaker_role=session.speaker_role,
         caregiver_relation=session.caregiver_relation,
         doctor=await doctor_brief(db, session.doctor_id),
+        **extra,
     )
 
 
