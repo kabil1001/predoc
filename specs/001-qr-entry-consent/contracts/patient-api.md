@@ -90,3 +90,17 @@ Captures name, age and sex, by voice or by form fallback.
 ## Authorisation rule
 
 Every endpoint above is scoped to the anonymous session token issued by `POST /sessions`; a request bearing a different session's token, or none, is rejected. There is no doctor-facing endpoint in this feature's contract (doctor list data is read-only and public to any consented session at that hospital).
+
+## Implementation notes (2026-11-26)
+
+Additive details settled during implementation; `services/api/openapi.json` is authoritative.
+
+- **Auth header**: `X-Session-Token`. Missing token → 401; wrong token or unknown session → 403 (same response, so session ids can't be probed). Every session endpoint returns **410** once expired, not only `GET`.
+- **`GET /sessions/{id}`** also returns `speaker_role`, `caregiver_relation`, and `doctor` (`{full_name, department, room_no}` or null).
+- **`POST /sessions/{id}/language`**: JSON `{lang}` or multipart `audio`. On low confidence, `language` is null and `candidates` holds the top two; nothing changes until the patient picks. Detection audio is never stored (Article IV). Allowed in any non-terminal state (the picker is usable at any time).
+- **`POST /sessions/{id}/speaker`**: also accepts `{role: "patient", no_caregiver: true}` → `{status: "DECLINED", next_prompt_id: "see_doctor_as_usual"}` (FR-007). `relation` ∈ son, daughter, mother, father, husband, wife, other. Unclear audio → 422 `{needs_tap: true}`. Responses include `status` and `next_prompt_id`.
+- **`POST /sessions/{id}/consent`**: `multipart/form-data` (`given`, `method`, optional `audio`) so a voice clip can travel with it. The clip is stored only when `given = true` and `method = voice`. Second call → 409.
+- **`GET /sessions/{id}/doctors`**: response adds `eligible_count` (FR-017: zero means show the desk dead-end; it's distinct from "no search matches").
+- **`POST /sessions/{id}/doctor`**: also locks `question_set_id` to the doctor's currently published set; may be called again to change doctor until demographics are given.
+- **`POST /sessions/{id}/demographics`**: JSON only. A patient answering for themselves with `age < 18` gets `{status: "DECLINED", next_prompt_id: "needs_guardian"}` and nothing is stored (FR-007).
+- **New `POST /sessions/{id}/demographics/parse`**: multipart `field` (name|age|sex) + `audio` → `{field, value, transcript}` for read-back. Stores nothing.

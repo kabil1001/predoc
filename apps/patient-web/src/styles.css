@@ -1,0 +1,58 @@
+:root {
+  --brand: #0f6e5c;
+  --brand-soft: #e3f2ee;
+  --yes: #1d8a3a;
+  --no: #6b7280;
+  --warn-bg: #fff4e5;
+  --warn-fg: #8a4b00;
+  --text: #111827;
+  --muted: #4b5563;
+  --bg: #ffffff;
+  --card: #f6f7f9;
+  --radius: 18px;
+  font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu",
+    "Noto Sans Gujarati", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gurmukhi", "Noto Sans Oriya",
+    system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --text: #f3f4f6; --muted: #cbd5e1; --bg: #0b1210; --card: #16201d; --brand-soft: #12312a; --warn-bg: #3a2a10; --warn-fg: #ffd59a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.screen { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.loading { justify-content: center; }
+.safety-banner { background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 10px 12px; font-size: 0.95rem; line-height: 1.35; }
+.caption-row { display: flex; gap: 8px; align-items: flex-start; }
+.caption { flex: 1; font-size: 1.35rem; line-height: 1.45; margin: 0; font-weight: 600; }
+.replay { border: 0; background: var(--brand-soft); border-radius: 50%; width: 48px; height: 48px; font-size: 1.3rem; flex: none; }
+.controls { display: flex; flex-direction: column; gap: 12px; }
+.hospital-name { font-size: 1.1rem; color: var(--muted); margin: 0; }
+.hint { color: var(--muted); margin: 0; }
+.big-button { min-height: 64px; border-radius: var(--radius); border: 2px solid transparent; font-size: 1.25rem; font-weight: 600; padding: 12px 16px; background: var(--card); color: var(--text); cursor: pointer; font-family: inherit; }
+.big-button:disabled { opacity: 0.45; }
+.tone-yes { background: var(--yes); color: #fff; }
+.tone-no { background: var(--no); color: #fff; }
+.tone-primary { background: var(--brand); color: #fff; }
+.yes-no { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.yes-no .big-button { min-height: 96px; font-size: 1.5rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lang-tile { display: flex; border-radius: var(--radius); background: var(--card); overflow: hidden; border: 2px solid transparent; }
+.lang-tile.highlighted { border-color: var(--brand); }
+.lang-name { flex: 1; min-height: 64px; border: 0; background: none; font-size: 1.3rem; font-weight: 600; color: var(--text); font-family: inherit; }
+.lang-say { border: 0; background: var(--brand-soft); width: 48px; font-size: 1.1rem; }
+.mic { align-self: center; width: min(62vw, 240px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 3rem; transition: box-shadow 80ms linear; font-family: inherit; }
+.mic.recording { animation: pulse 1s ease-in-out infinite; }
+.mic-label { font-size: 1rem; font-weight: 600; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+.search, .field { width: 100%; min-height: 56px; border-radius: 14px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.15rem; background: var(--bg); color: var(--text); font-family: inherit; }
+.search.attention { border-color: #e11d48; box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15); }
+.doctor-list, .voice-hits { display: flex; flex-direction: column; gap: 8px; }
+.doctor-row { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 0; background: var(--card); color: var(--text); font-size: 1.1rem; font-family: inherit; }
+.doctor-row span { color: var(--muted); font-size: 0.95rem; }
+.link-button { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 1rem; padding: 12px; font-family: inherit; }
+.dead-end-icon { font-size: 5rem; text-align: center; padding: 24px 0; }

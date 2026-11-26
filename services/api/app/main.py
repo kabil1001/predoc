@@ -26,7 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="PreDoc API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.speech = build_speech_provider(
-        settings.speech_provider, api_key=settings.sarvam_api_key, base_url=settings.sarvam_base_url
+        settings.speech_provider, api_key=settings.sarvam_api_key.get_secret_value(), base_url=settings.sarvam_base_url
     )
     app.state.blobs = (
         S3BlobStore(settings.s3_bucket, settings.s3_kms_key_id)

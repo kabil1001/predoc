@@ -8,13 +8,13 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.languages import SUPPORTED_LANGUAGES, is_supported
-from app.common.logging import log_event
 from app.common.prompts import consent_text_version
 from app.common.timeutil import utcnow
 from app.db import get_db
 from app.doctors.models import Doctor
 from app.hospitals.router import hospital_by_slug
 from app.intake import parsing
+from app.intake.analytics import FunnelStage, record_funnel
 from app.intake.auth import get_authorized_session, new_session_token
 from app.intake.defaults import session_timestamps
 from app.intake.models import Consent, ConsentMethod, IntakeSession, SessionStatus, SpeakerRole
@@ -65,7 +65,7 @@ async def create_session(body: CreateSessionIn, request: Request, db: Db) -> Cre
     )
     db.add(session)
     await db.commit()
-    log_event("funnel", stage="STARTED")
+    record_funnel(FunnelStage.STARTED)
     return CreateSessionOut(session_id=session.id, session_token=token, status=session.status)
 
 
@@ -206,7 +206,7 @@ async def set_speaker(
         # Nothing about the patient is collected; they see the doctor as usual (FR-007, SC-003).
         session.status = S.DECLINED
         await db.commit()
-        log_event("funnel", stage="NO_CAREGIVER")
+        record_funnel(FunnelStage.NO_CAREGIVER)
         return SpeakerOut(role=None, relation=None, status=session.status, next_prompt_id="see_doctor_as_usual")
 
     session.speaker_role = body.role
@@ -251,7 +251,7 @@ async def give_consent(
     db.add(consent)
     session.status = S.CONSENT if given else S.DECLINED
     await db.commit()
-    log_event("funnel", stage="CONSENTED" if given else "DECLINED")
+    record_funnel(FunnelStage.CONSENTED if given else FunnelStage.DECLINED)
     return ConsentOut(status=session.status, next_prompt_id="doctor_question" if given else "see_doctor_as_usual")
 
 
@@ -289,7 +289,7 @@ async def confirm_doctor(body: ConfirmDoctorIn, session: AuthorizedSession, db: 
     session.question_set_id = published
     session.status = S.DOCTOR_SELECT
     await db.commit()
-    log_event("funnel", stage="DOCTOR_SELECT")
+    record_funnel(FunnelStage.DOCTOR_SELECT)
     return ConfirmDoctorOut(
         status=session.status,
         doctor=DoctorBrief(full_name=doctor.full_name, department=dept_name, room_no=doctor.room_no),
@@ -321,14 +321,14 @@ async def set_demographics(body: DemographicsIn, session: AuthorizedSession, db:
         session.doctor_id = None
         session.question_set_id = None
         await db.commit()
-        log_event("funnel", stage="NEEDS_GUARDIAN")
+        record_funnel(FunnelStage.NEEDS_GUARDIAN)
         return DemographicsOut(status=session.status, next_prompt_id="needs_guardian")
     session.patient_name = body.name.strip()
     session.patient_age = body.age
     session.patient_sex = body.sex
     session.status = S.DEMOGRAPHICS
     await db.commit()
-    log_event("funnel", stage="DEMOGRAPHICS")
+    record_funnel(FunnelStage.DEMOGRAPHICS)
     return DemographicsOut(status=session.status, next_prompt_id="ready_for_interview")
 
 

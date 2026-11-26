@@ -3,20 +3,30 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+API_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = API_DIR.parents[1]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="PREDOC_", env_file=".env", extra="ignore")
+    # Real env vars win over services/api/.env (local dev only; gitignored). Deployed envs get
+    # secrets from AWS Secrets Manager injected as env vars by ECS (§11), with no file.
+    model_config = SettingsConfigDict(env_prefix="PREDOC_", env_file=API_DIR / ".env", extra="ignore")
 
     database_url: str = "postgresql+asyncpg://localhost/predoc_dev"
 
     # Speech: "fake" (dev/test), "sarvam", or "aws" (stub). Chosen per environment (§6.1).
     speech_provider: str = "fake"
-    sarvam_api_key: str = ""
+    sarvam_api_key: SecretStr = SecretStr("")
     sarvam_base_url: str = "https://api.sarvam.ai"
+
+    # Claude (feature 002 turn/summary calls). Accepts the SDK's standard name.
+    anthropic_api_key: SecretStr = Field(
+        default=SecretStr(""), validation_alias=AliasChoices("ANTHROPIC_API_KEY", "PREDOC_ANTHROPIC_API_KEY")
+    )
+    anthropic_model: str = "claude-opus-5-5"
 
     # Blob storage for audio clips: "local" (dev/test) or "s3".
     blob_store: str = "local"

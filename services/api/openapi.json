@@ -1,0 +1,1396 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PreDoc API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/p/hospitals/{slug}": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Get Hospital",
+        "description": "Resolve the hospital from the QR code slug (FR-001).",
+        "operationId": "get_hospital_api_p_hospitals__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HospitalOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Create Session",
+        "description": "Every scan creates a new, independent session (FR-001, FR-010).",
+        "operationId": "create_session_api_p_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Get Session",
+        "description": "Resume: current state and the next fixed prompt to play (FR-009; 410 once expired).",
+        "operationId": "get_session_api_p_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/language": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Set Language",
+        "description": "Set the language by tile tap (`{lang}`) or detect it from a spoken clip (FR-002).\n\nThe tile picker works at any time, so this is allowed in every non-terminal state. A\ndetection clip is transcribed and discarded: nothing is stored before consent (Article IV).",
+        "operationId": "set_language_api_p_sessions__session_id__language_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_set_language_api_p_sessions__session_id__language_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/speaker": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Set Speaker",
+        "description": "Patient or caregiver, asked before consent (FR-006, FR-007).",
+        "operationId": "set_speaker_api_p_sessions__session_id__speaker_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_set_speaker_api_p_sessions__session_id__speaker_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/consent": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Give Consent",
+        "description": "Record consent or decline (FR-003–FR-005, Article IV).\n\nA voice clip is stored only when consent was *given* by voice; a decline stores nothing\nbut the decline record itself.",
+        "operationId": "give_consent_api_p_sessions__session_id__consent_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_give_consent_api_p_sessions__session_id__consent_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/doctor": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Confirm Doctor",
+        "description": "Lock the session to the doctor and their *currently* published question set (FR-014,\nFR-015). Republishing later never changes an in-progress session's set (§8.2).\nThe patient may change their mind until demographics are given.",
+        "operationId": "confirm_doctor_api_p_sessions__session_id__doctor_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDoctorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmDoctorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/demographics": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Set Demographics",
+        "description": "Name, age, sex (FR-008). A patient under 18 answering for themselves can't continue\nwithout a guardian (FR-007): the session ends and nothing they said is stored.",
+        "operationId": "set_demographics_api_p_sessions__session_id__demographics_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemographicsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/demographics/parse": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Parse Demographic",
+        "description": "Turn one spoken answer into a value for read-back (\"Ramesh Kumar, 52 — correct?\").\nNothing is saved here; the confirmed values are sent to POST /demographics.",
+        "operationId": "parse_demographic_api_p_sessions__session_id__demographics_parse_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_parse_demographic_api_p_sessions__session_id__demographics_parse_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParsedField"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/doctors": {
+      "get": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "List Doctors",
+        "operationId": "list_doctors_api_p_sessions__session_id__doctors_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/p/sessions/{session_id}/doctors/voice-match": {
+      "post": {
+        "tags": [
+          "patient"
+        ],
+        "summary": "Voice Match",
+        "description": "Top-3 eligible doctors for a spoken name. The clip is transcribed and not stored.",
+        "operationId": "voice_match_api_p_sessions__session_id__doctors_voice_match_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "X-Session-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_voice_match_api_p_sessions__session_id__doctors_voice_match_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceMatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_give_consent_api_p_sessions__session_id__consent_post": {
+        "properties": {
+          "given": {
+            "type": "boolean",
+            "title": "Given"
+          },
+          "method": {
+            "$ref": "#/components/schemas/ConsentMethod"
+          },
+          "audio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "given",
+          "method"
+        ],
+        "title": "Body_give_consent_api_p_sessions__session_id__consent_post"
+      },
+      "Body_parse_demographic_api_p_sessions__session_id__demographics_parse_post": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "name",
+              "age",
+              "sex"
+            ],
+            "title": "Field"
+          },
+          "audio": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "audio"
+        ],
+        "title": "Body_parse_demographic_api_p_sessions__session_id__demographics_parse_post"
+      },
+      "Body_set_language_api_p_sessions__session_id__language_post": {
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "title": "Body_set_language_api_p_sessions__session_id__language_post"
+      },
+      "Body_set_speaker_api_p_sessions__session_id__speaker_post": {
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "title": "Body_set_speaker_api_p_sessions__session_id__speaker_post"
+      },
+      "Body_voice_match_api_p_sessions__session_id__doctors_voice_match_post": {
+        "properties": {
+          "audio": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio"
+        ],
+        "title": "Body_voice_match_api_p_sessions__session_id__doctors_voice_match_post"
+      },
+      "ConfirmDoctorIn": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id"
+        ],
+        "title": "ConfirmDoctorIn"
+      },
+      "ConfirmDoctorOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/DoctorBrief"
+          },
+          "next_prompt_id": {
+            "type": "string",
+            "title": "Next Prompt Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "doctor",
+          "next_prompt_id"
+        ],
+        "title": "ConfirmDoctorOut"
+      },
+      "ConsentMethod": {
+        "type": "string",
+        "enum": [
+          "voice",
+          "tap"
+        ],
+        "title": "ConsentMethod"
+      },
+      "ConsentOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "next_prompt_id": {
+            "type": "string",
+            "title": "Next Prompt Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "next_prompt_id"
+        ],
+        "title": "ConsentOut"
+      },
+      "CreateSessionIn": {
+        "properties": {
+          "hospital_slug": {
+            "type": "string",
+            "title": "Hospital Slug"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hospital_slug"
+        ],
+        "title": "CreateSessionIn"
+      },
+      "CreateSessionOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "session_token": {
+            "type": "string",
+            "title": "Session Token"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "session_token",
+          "status"
+        ],
+        "title": "CreateSessionOut"
+      },
+      "DemographicsIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "age": {
+            "type": "number",
+            "exclusiveMaximum": 130.0,
+            "minimum": 0.0,
+            "title": "Age",
+            "description": "Years; fractional for infants (5 months = 0.42)"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "title": "Sex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "age",
+          "sex"
+        ],
+        "title": "DemographicsIn"
+      },
+      "DemographicsOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "next_prompt_id": {
+            "type": "string",
+            "title": "Next Prompt Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "next_prompt_id"
+        ],
+        "title": "DemographicsOut"
+      },
+      "DoctorBrief": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "room_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "department",
+          "room_no"
+        ],
+        "title": "DoctorBrief"
+      },
+      "DoctorListOut": {
+        "properties": {
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorOut"
+            },
+            "type": "array",
+            "title": "Doctors"
+          },
+          "sorted_by": {
+            "type": "string",
+            "title": "Sorted By",
+            "default": "name"
+          },
+          "eligible_count": {
+            "type": "integer",
+            "title": "Eligible Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctors",
+          "eligible_count"
+        ],
+        "title": "DoctorListOut"
+      },
+      "DoctorOut": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "room_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "full_name",
+          "department",
+          "room_no"
+        ],
+        "title": "DoctorOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HospitalOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "local_language": {
+            "type": "string",
+            "title": "Local Language"
+          },
+          "prompt_audio_base_url": {
+            "type": "string",
+            "title": "Prompt Audio Base Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "languages",
+          "local_language",
+          "prompt_audio_base_url"
+        ],
+        "title": "HospitalOut"
+      },
+      "LanguageOut": {
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "needs_confirmation": {
+            "type": "boolean",
+            "title": "Needs Confirmation"
+          },
+          "candidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "confidence",
+          "needs_confirmation",
+          "candidates"
+        ],
+        "title": "LanguageOut"
+      },
+      "MatchOut": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "room_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room No"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "full_name",
+          "department",
+          "room_no",
+          "score"
+        ],
+        "title": "MatchOut"
+      },
+      "ParsedField": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "name",
+              "age",
+              "sex"
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "transcript"
+        ],
+        "title": "ParsedField"
+      },
+      "SessionOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "next_prompt_id": {
+            "type": "string",
+            "title": "Next Prompt Id"
+          },
+          "speaker_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Role"
+          },
+          "caregiver_relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caregiver Relation"
+          },
+          "doctor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoctorBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "language",
+          "next_prompt_id",
+          "speaker_role",
+          "caregiver_relation"
+        ],
+        "title": "SessionOut"
+      },
+      "SpeakerOut": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "next_prompt_id": {
+            "type": "string",
+            "title": "Next Prompt Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "relation",
+          "status",
+          "next_prompt_id"
+        ],
+        "title": "SpeakerOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VoiceMatchOut": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchOut"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matches"
+        ],
+        "title": "VoiceMatchOut"
+      }
+    }
+  }
+}

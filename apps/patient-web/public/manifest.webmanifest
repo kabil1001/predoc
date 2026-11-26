@@ -1,0 +1,8 @@
+{
+  "name": "PreDoc",
+  "short_name": "PreDoc",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f6e5c"
+}
