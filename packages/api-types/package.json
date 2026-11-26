@@ -1,0 +1,13 @@
+{
+  "name": "@predoc/api-types",
+  "version": "0.1.0",
+  "private": true,
+  "types": "index.d.ts",
+  "main": "index.js",
+  "scripts": {
+    "gen": "openapi-typescript ../../services/api/openapi.json -o index.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0"
+  }
+}

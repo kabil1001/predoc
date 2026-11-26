@@ -1,0 +1,9 @@
+{
+  "name": "predoc",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "gen:api-types": "npm run gen -w @predoc/api-types",
+    "dev:patient": "npm run dev -w @predoc/patient-web"
+  }
+}
