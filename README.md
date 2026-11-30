@@ -7,6 +7,8 @@ full transcript — before the consultation starts.
 
 **Live demo:** https://predoc-health.vercel.app
 
+**Pitch deck:** [`pitch/PreDoc-pitch-deck.pdf`](pitch/PreDoc-pitch-deck.pdf) — source in [`pitch/deck.html`](pitch/deck.html); re-export with `node scripts/build-deck.mjs`.
+
 ## Quick start
 
 One command, no configuration:

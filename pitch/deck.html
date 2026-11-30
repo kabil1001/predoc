@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>PreDoc — Pitch Deck</title>
+<style>
+  :root {
+    --ink: #0b1b2b;
+    --muted: #4a5a6a;
+    --teal: #0f766e;
+    --teal-soft: #e7f5f2;
+    --line: #d9e2e8;
+    --amber: #92400e;
+    --amber-soft: #fef6e7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 13.333in; height: 7.5in;
+    padding: 0.62in 0.78in 0.5in;
+    page-break-after: always; break-after: page;
+    position: relative;
+    display: flex; flex-direction: column;
+    background: #fff;
+    overflow: hidden;
+  }
+  .slide::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0.17in;
+    background: var(--teal);
+  }
+  .eyebrow {
+    font-size: 11.5pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal); margin: 0 0 0.08in;
+  }
+  h1 { font-size: 40pt; line-height: 1.04; margin: 0 0 0.14in; letter-spacing: -0.02em; }
+  h2 { font-size: 27pt; line-height: 1.1; margin: 0 0 0.16in; letter-spacing: -0.015em; }
+  .lede { font-size: 15pt; line-height: 1.45; color: var(--muted); margin: 0 0 0.2in; max-width: 10.4in; }
+  ul { margin: 0 0 0.12in; padding-left: 0.26in; }
+  li { font-size: 12.5pt; line-height: 1.5; margin-bottom: 0.085in; }
+  li strong { color: var(--ink); }
+  .cols { display: flex; gap: 0.42in; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .col h3, .box h3 {
+    font-size: 11pt; font-weight: 700; letter-spacing: 0.075em; text-transform: uppercase;
+    color: var(--teal); margin: 0 0 0.1in; padding-bottom: 0.05in; border-bottom: 1.5px solid var(--line);
+  }
+  .box {
+    background: var(--teal-soft); border-radius: 10px; padding: 0.2in 0.24in; margin-top: auto;
+  }
+  .box.amber { background: var(--amber-soft); }
+  .box.amber h3 { color: var(--amber); border-bottom-color: #e8d5ae; }
+  .box p { font-size: 12pt; line-height: 1.45; margin: 0; }
+  .stat-row { display: flex; gap: 0.3in; margin: 0.08in 0 0.22in; }
+  .stat { flex: 1; border: 1.5px solid var(--line); border-radius: 10px; padding: 0.17in 0.2in; }
+  .stat .n { font-size: 25pt; font-weight: 800; color: var(--teal); line-height: 1.05; letter-spacing: -0.02em; }
+  .stat .t { font-size: 10.5pt; line-height: 1.38; color: var(--muted); margin-top: 0.06in; }
+  .flow { display: flex; align-items: stretch; gap: 0.1in; margin: 0.12in 0 0.24in; }
+  .step { flex: 1; border: 1.5px solid var(--line); border-radius: 9px; padding: 0.14in 0.1in; text-align: center; }
+  .step .k { font-size: 9pt; font-weight: 700; color: var(--teal); letter-spacing: 0.06em; text-transform: uppercase; }
+  .step .v { font-size: 10.5pt; line-height: 1.3; margin-top: 0.05in; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 0.1in; }
+  th { font-size: 10pt; text-transform: uppercase; letter-spacing: 0.07em; color: var(--teal);
+       text-align: left; padding: 0 0.14in 0.07in 0; border-bottom: 1.5px solid var(--line); font-weight: 700; }
+  td { font-size: 11.5pt; line-height: 1.42; padding: 0.1in 0.14in 0.1in 0; border-bottom: 1px solid #eef2f5;
+       vertical-align: top; }
+  td:first-child { font-weight: 650; width: 30%; }
+  .foot {
+    position: absolute; left: 0.78in; right: 0.78in; bottom: 0.28in;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 9pt; color: #93a3b1; border-top: 1px solid #eef2f5; padding-top: 0.08in;
+  }
+  .src { font-size: 9pt; color: #93a3b1; line-height: 1.4; margin: 0.06in 0 0; }
+  .title-slide { justify-content: center; }
+  .title-slide h1 { font-size: 56pt; }
+  .links { font-size: 12.5pt; line-height: 1.7; margin-top: 0.26in; }
+  .links a, .links span.url { color: var(--teal); font-weight: 650; text-decoration: none; }
+  .tag {
+    display: inline-block; background: var(--teal-soft); color: var(--teal);
+    font-size: 10.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.06in 0.16in; border-radius: 999px; margin-bottom: 0.22in;
+  }
+  @page { size: 13.333in 7.5in; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- 1 ───────────────────────────────────────────── -->
+<section class="slide title-slide">
+  <span class="tag" style="align-self:flex-start">Working prototype</span>
+  <h1>PreDoc</h1>
+  <p class="lede" style="font-size:19pt;color:var(--ink);max-width:9.6in">
+    Voice-first patient intake. The patient tells their story once, out loud, in their own
+    language — while they are already sitting in the waiting room. The doctor opens a structured
+    English summary before the consultation starts.
+  </p>
+  <div class="links">
+    Live demo &nbsp;<span class="url">https://predoc-health.vercel.app</span><br />
+    Source &nbsp;<span class="url">https://github.com/kabil1001/predoc</span> &nbsp;·&nbsp; runs with <span class="url">docker compose up</span>, no API keys
+  </div>
+</section>
+
+<!-- 2 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">The problem</p>
+  <h2>The consultation is too short, and most of it is spent collecting data</h2>
+  <div class="stat-row">
+    <div class="stat">
+      <div class="n">~2 min</div>
+      <div class="t">Median primary-care consultation in India. The study's authors note that below
+        five minutes a consultation is "little more than triage and the issue of prescriptions."</div>
+    </div>
+    <div class="stat">
+      <div class="n">1 : 1,445</div>
+      <div class="t">Allopathic doctors to people (2019 parliamentary reply). The headline
+        1:811 figure counts AYUSH practitioners alongside allopathic doctors.</div>
+    </div>
+    <div class="stat">
+      <div class="n">~10.6%</div>
+      <div class="t">Share of Indians who speak any English. 22 scheduled languages; 96.8% speak
+        one of them. The patient speaks Tamil — the record must be English.</div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <h3>Who has this problem</h3>
+      <ul>
+        <li><strong>Patients</strong> — repeat the same story to a nurse, a junior and a doctor, then
+          get two minutes in which to remember the detail that matters.</li>
+        <li><strong>Doctors</strong> in high-volume OPD — spend their scarcest asset, consultation
+          minutes, on name, age, duration and current medicines.</li>
+        <li><strong>Hospitals</strong> — thin histories, incomplete documentation, no structured
+          record of what the patient actually said.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>What it costs</h3>
+      <ul>
+        <li>History-taking is compressed into whatever is left after the admin questions — so
+          red flags surface late, or not at all.</li>
+        <li>A patient who cannot answer in English answers less, not more.</li>
+        <li>The patient's own words — the thing a clinician most wants — are never written down.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Sources: Irving et al., <em>BMJ Open</em> 2017 (178 studies, 67 countries, 28.5M
+    consultations; India data 2015). MoHFW replies to Parliament, Dec 2025 and 2019 (NMC registration
+    data). Census of India 2011, language tables.</p>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>2</span></div>
+</section>
+
+<!-- 3 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">The insight</p>
+  <h2>The 20 minutes before the consultation are free, and nobody uses them</h2>
+  <p class="lede">Ambient-scribe products listen <em>during</em> the consultation — competing for the
+    same two minutes. PreDoc works in the waiting room, where the patient is already sitting,
+    already idle, and under no time pressure at all. That time costs the hospital nothing today.</p>
+  <div class="cols">
+    <div class="col">
+      <h3>Why this works now</h3>
+      <ul>
+        <li>Speech recognition for Indian languages has become good enough and cheap enough,
+          including open-weight models that can run on the hospital's own hardware.</li>
+        <li>Smartphones are already in the waiting room. QR codes need no explanation after UPI.</li>
+        <li>No patient acquisition: the hospital already brought the patient. A poster with a QR
+          code is the entire distribution mechanism.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Why it has not been solved</h3>
+      <ul>
+        <li>Generic symptom-checkers answer the wrong question — they try to <em>diagnose</em>, which
+          doctors neither want nor trust.</li>
+        <li>Form-filling intake assumes literacy, English, and a patient willing to type.</li>
+        <li>The hard part is not transcription. It is asking <em>this doctor's</em> questions and
+          turning free speech into findings the doctor can scan in ten seconds.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Positioning</h3>
+    <p>PreDoc does not replace the consultation and does not diagnose. It makes the first two
+      minutes of the consultation unnecessary, so all of it can be clinical judgement.</p>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>3</span></div>
+</section>
+
+<!-- 4 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">The solution</p>
+  <h2>Scan a QR code in the waiting room. Answer out loud. Get a token.</h2>
+  <div class="flow">
+    <div class="step"><div class="k">1 · Scan</div><div class="v">QR poster. No app install, no account, no password.</div></div>
+    <div class="step"><div class="k">2 · Language</div><div class="v">Pick from the languages the hospital offers. Every prompt is read aloud.</div></div>
+    <div class="step"><div class="k">3 · Consent</div><div class="v">Explicit, before anything is recorded. Declining ends it.</div></div>
+    <div class="step"><div class="k">4 · Doctor</div><div class="v">Say the doctor's name or tap it. Loads that doctor's question set.</div></div>
+    <div class="step"><div class="k">5 · Interview</div><div class="v">The doctor's own questions, one at a time, patient-paced.</div></div>
+    <div class="step"><div class="k">6 · Recap</div><div class="v">Every answer replayed for the patient to correct before submitting.</div></div>
+    <div class="step"><div class="k">7 · Token</div><div class="v">Queue number on screen. The doctor opens the same number.</div></div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <h3>Design decisions that matter</h3>
+      <ul>
+        <li><strong>The doctor's questions, not ours.</strong> Each department gets its own question
+          set, authored with its clinicians. This is the product, and the moat.</li>
+        <li><strong>The patient confirms before submit.</strong> Nothing reaches the doctor that the
+          patient has not reviewed and been able to correct.</li>
+        <li><strong>In, any language. Out, English.</strong> The patient's words are kept verbatim
+          <em>and</em> translated, so the doctor reads English without the original being lost.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Safety by construction</h3>
+      <ul>
+        <li>PreDoc states no diagnosis, no score, no likelihood and no suggestion — and the doctor's
+          screen says so explicitly.</li>
+        <li>What is surfaced first is decided by <strong>reading-order rules</strong>, not inference:
+          a red flag the patient raised, severity 7+/10, a yes to a question that changes management.</li>
+        <li>Every surfaced row states the reason it was surfaced.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>4</span></div>
+</section>
+
+<!-- 5 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">The output</p>
+  <h2>What the doctor sees before the patient sits down</h2>
+  <p class="lede">A real summary from the working prototype — a 58-year-old man presenting with chest
+    pain, interviewed in English or Hindi, read by the doctor in English.</p>
+  <div class="cols">
+    <div class="col">
+      <h3>Worth looking at first</h3>
+      <ul>
+        <li><strong>⚠ Patient reported feeling very unwell during intake</strong> — raised as a red
+          flag banner above everything else.</li>
+        <li><strong>In their words:</strong> "I have chest pain, I feel very unwell, and I am
+          breathless" — verbatim, never paraphrased.</li>
+        <li><strong>Severity 8/10</strong> · <strong>Pain radiating: yes</strong> ·
+          <strong>Worse on exertion: yes</strong> · <strong>Sweating: yes</strong> ·
+          <strong>Duration: 2 days</strong></li>
+        <li><strong>Current medicines:</strong> a tablet for blood pressure, every morning — history
+          that changes what can safely be prescribed.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>One tap away</h3>
+      <ul>
+        <li>The full findings list, including everything not surfaced.</li>
+        <li>The whole questionnaire — every question as it was asked, with the answer given to it.</li>
+        <li>The raw conversation, turn by turn, with the patient's untranslated lines tagged.</li>
+      </ul>
+      <h3 style="margin-top:0.2in">Why a doctor would trust it</h3>
+      <ul>
+        <li>Nothing is combined, scored or inferred. Each row is traceable to one answer.</li>
+        <li>Corrections supersede rather than overwrite, so the record shows what was changed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box amber">
+    <h3>Stated on every screen</h3>
+    <p>"PreDoc does not diagnose. This is patient-reported information, captured in the patient's
+      own words, for the treating doctor's clinical judgement."</p>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>5</span></div>
+</section>
+
+<!-- 6 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">Who it is for</p>
+  <h2>Sold to hospitals. Used by patients. Read by doctors.</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>The three parties</h3>
+      <ul>
+        <li><strong>Buyer — the hospital</strong> (medical superintendent / OPD operations). Buys OPD
+          throughput and documentation completeness, not AI.</li>
+        <li><strong>User — the patient.</strong> Zero acquisition cost, zero install, zero literacy
+          requirement. Speaks; does not type.</li>
+        <li><strong>Judge — the doctor.</strong> If the doctor does not open it twice, nothing else
+          matters. This is the single metric that decides the company.</li>
+      </ul>
+      <h3 style="margin-top:0.18in">Beachhead</h3>
+      <ul>
+        <li>Mid-size private multi-speciality hospitals in tier-1 and tier-2 cities, with high OPD
+          volume and a multilingual patient mix — starting with General Medicine.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>How large it could be</h3>
+      <table>
+        <tr><td>Registered allopathic doctors in India</td><td>~1.39 million (NMC, via MoHFW)</td></tr>
+        <tr><td>Assumed share in organised private OPD settings reachable by a hospital sale</td><td><em>~15% → ~208,000 doctors</em></td></tr>
+        <tr><td>Assumed price per doctor seat</td><td><em>₹2,000 / month</em></td></tr>
+        <tr><td>Implied Indian market</td><td><em>≈ ₹500 crore (~US$57M) per year</em></td></tr>
+      </table>
+      <div class="box amber" style="margin-top:0.12in">
+        <h3>Honest about this number</h3>
+        <p>Only the 1.39 million is a published figure. The share and the price are our assumptions
+          and are not yet validated — pricing is the first thing a paid pilot is meant to test. The
+          same intake problem exists wherever consultations are short and multilingual, which is
+          most of South and Southeast Asia.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>6</span></div>
+</section>
+
+<!-- 7 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">What it depends on</p>
+  <h2>Today: nothing. Tomorrow: speech, and nothing else that is hard to replace.</h2>
+  <p class="lede">The prototype in this submission makes <strong>no external API call of any
+    kind</strong> — no model, no key, no database, no server. The question planner, the
+    keyword/intent model, doctor voice-match, demographic parsing and the findings logic are all
+    ours, written in TypeScript and running in the browser.</p>
+  <table>
+    <tr>
+      <th>Dependency</th><th>Used for</th><th>If it gets costly or disappears</th>
+    </tr>
+    <tr>
+      <td>Speech-to-text<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">(Indian languages)</span></td>
+      <td>Turning the patient's spoken answer into text. The only genuinely external piece.</td>
+      <td><strong>Degrades, does not break.</strong> Tap-mode — the whole journey answered by tapping,
+        no microphone — is already built and covered by tests. Multiple vendors plus open-weight
+        models (Whisper-family, AI4Bharat) behind one interface; can be self-hosted on hospital
+        hardware, which is also the data-residency answer.</td>
+    </tr>
+    <tr>
+      <td>Text-to-speech</td>
+      <td>Reading each prompt aloud for patients who cannot read.</td>
+      <td>Commodity, several vendors, and every prompt is also on screen as text. Worst case the
+        app is silent, not broken.</td>
+    </tr>
+    <tr>
+      <td>An LLM<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">(optional, not used today)</span></td>
+      <td>Smoother phrasing and normalising unusual free-text answers.</td>
+      <td><strong>Enhancement, not core.</strong> Findings extraction is deterministic and rule-based
+        today and already works. If LLM pricing moves against us, we ship the rules.</td>
+    </tr>
+    <tr>
+      <td>Hosting</td>
+      <td>Serving a static bundle.</td>
+      <td>Static files behind any web server; <strong>docker compose up</strong> runs the whole thing on
+        a laptop or a hospital's own machine.</td>
+    </tr>
+  </table>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>7</span></div>
+</section>
+
+<!-- 8 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">Status</p>
+  <h2>What is actually built — and what is not</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Working today</h3>
+      <ul>
+        <li>Complete patient journey: language → consent → doctor → demographics → 11-question
+          clinical interview → recap and correction → queue token.</li>
+        <li>Five languages offered (Hindi, English, Tamil, Telugu, Kannada).</li>
+        <li>Intake engine ported from a FastAPI + Postgres backend into the client: question
+          planner, offline intent model, voice doctor-match, findings merge/supersede, recap, tokens.</li>
+        <li>Doctor view with reading-order highlight rules, full questionnaire and transcript.</li>
+        <li>One patient, one token — replaying an intake in another language is recognised as the
+          same person, not a second patient.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Measured</h3>
+      <ul>
+        <li><strong>19 end-to-end tests passing</strong>, including both languages, tap-mode,
+          consent-decline paths and recorded regression cases.</li>
+        <li><strong>929 ms to ready on simulated 3G</strong>; <strong>147 KB</strong> total transfer
+          for a complete intake.</li>
+        <li>One command from a clean clone: <strong>docker compose up</strong>, no keys.</li>
+      </ul>
+      <h3 style="margin-top:0.18in">Not yet — stated plainly</h3>
+      <ul>
+        <li>Real speech-to-text. The demo plays a scripted conversation through the real engine;
+          the microphone path is not yet wired to an ASR model.</li>
+        <li>Server-side persistence. State lives in the browser, so an intake does not cross devices.</li>
+        <li>Any clinical validation. The question sets are illustrative, not reviewed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>8</span></div>
+</section>
+
+<!-- 9 ───────────────────────────────────────────── -->
+<section class="slide">
+  <p class="eyebrow">Launch plan</p>
+  <h2>One department, one hospital, until a doctor asks for it back</h2>
+  <table>
+    <tr><th>Phase</th><th>What happens</th><th>What must be true to continue</th></tr>
+    <tr>
+      <td>0 · Design partner<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">Months 0–3</span></td>
+      <td>One hospital, one department (General Medicine), two or three doctors. Free. We author
+        their question set with them and sit in the waiting room watching real patients use it.</td>
+      <td><strong>Doctors open the summary unprompted for more than half of intakes</strong>, and
+        ask for it on days we are not there.</td>
+    </tr>
+    <tr>
+      <td>1 · Paid pilot<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">Months 3–9</span></td>
+      <td>Same hospital, every OPD department. Wire real speech-to-text. Per-department question
+        sets. First invoice — priced per doctor seat.</td>
+      <td>A hospital pays, renews, and lets us quote them. Consultation-start time measurably
+        improves, or documentation completeness does.</td>
+    </tr>
+    <tr>
+      <td>2 · One city<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">Months 9–18</span></td>
+      <td>10–20 hospitals in a single city, sold hospital-to-hospital on a named reference. Sell to
+        OPD operations, not IT.</td>
+      <td>Sales cycle under 90 days without a founder in the room, and question sets reused across
+        hospitals rather than rewritten.</td>
+    </tr>
+    <tr>
+      <td>3 · Distribution<br /><span style="font-weight:400;color:var(--muted);font-size:10.5pt">Month 18+</span></td>
+      <td>Channel through hospital information system vendors and diagnostic chains; push the
+        structured summary into the EMR the hospital already uses.</td>
+      <td>An HIS vendor sees PreDoc as a feature worth carrying, not a competitor.</td>
+    </tr>
+  </table>
+  <div class="box">
+    <h3>Why this order</h3>
+    <p>The question sets are the defensible asset, and they can only be written with practising
+      doctors. Proving them in one department is slow and unglamorous and is the whole company —
+      distribution is easy afterwards, because the hospital already owns the waiting room.</p>
+  </div>
+  <div class="foot"><span>PreDoc — voice-first patient intake</span><span>9</span></div>
+</section>
+
+<!-- 10 ──────────────────────────────────────────── -->
+<section class="slide title-slide">
+  <p class="eyebrow">PreDoc</p>
+  <h1 style="font-size:40pt;max-width:10in">Two minutes is not enough time to both collect a history and think about it.</h1>
+  <p class="lede" style="font-size:17pt;color:var(--ink);max-width:9.8in">
+    So we collect it in the waiting room instead — in the patient's own language, in their own
+    words, with their consent — and hand the doctor all two minutes back.
+  </p>
+  <div class="links">
+    Try it &nbsp;<span class="url">https://predoc-health.vercel.app</span><br />
+    Code &nbsp;<span class="url">https://github.com/kabil1001/predoc</span><br />
+    Run it &nbsp;<span class="url">git clone … &amp;&amp; docker compose up</span> &nbsp;→&nbsp; localhost:3000, no API keys
+  </div>
+</section>
+
+</body>
+</html>
