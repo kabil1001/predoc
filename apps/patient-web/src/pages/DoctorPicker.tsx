@@ -47,7 +47,7 @@ export function DoctorPicker(props: {
       const { matches } = await api.voiceMatch(session, clip);
       setNotFound(matches.length === 0);
       // Scripted demo only: a single match needs no further read-back confirmation — the patient
-      // already confirmed "you said: Shah" a moment ago, so asking "Dr. Arjun Shah?" again right
+      // already confirmed "you said: Siddarth" a moment ago, so asking "Dr. Siddarth Menon?" again
       // after is one confirmation too many. The real app keeps the full read-back-and-confirm
       // step always (FR-014) — voice match can genuinely be wrong, and picking the wrong doctor
       // sends a stranger's intake to them, so that safety net stays for real patients.

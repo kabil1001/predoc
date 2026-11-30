@@ -10,16 +10,16 @@ import { scriptSpeech, toInterview } from "./helpers";
 test("Hinglish interview to token, submitted from the recap", async ({ page }) => {
   const speech = await scriptSpeech(page, "hi");
   await toInterview(page, "hi");
-  await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
+  await expect(page.getByTestId("caption")).toContainText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 
   await speech.say("do din se bukhar hai aur seene mein dard bhi hai");
   // Most important symptom first (FR-013): chest pain follow-ups, in Hindi.
-  await expect(page.getByTestId("caption")).toHaveText("यह तकलीफ़ कब से है?");
+  await expect(page.getByTestId("caption")).toHaveText("यह दर्द कब से है?");
 
   // Diagnosis question mid-interview → fixed line, same question again (FR-010).
   await speech.say("mujhe kya bimari hai?");
   await expect(page.getByTestId("caption")).toContainText("डॉक्टर आपको समझाएँगे");
-  await expect(page.getByTestId("caption")).toContainText("यह तकलीफ़ कब से है?");
+  await expect(page.getByTestId("caption")).toContainText("यह दर्द कब से है?");
 
   // "I don't know" to everything else, until the recap (FR-009, FR-011).
   for (let i = 0; i < 25 && !(await page.getByTestId("recap").isVisible()); i++) {

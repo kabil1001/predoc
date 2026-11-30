@@ -29,6 +29,9 @@ export function Demographics(props: { voice: Voice; session: SessionRef; speaker
   const lang = voice.lang;
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
+  // Kept beside the spoken name so the clinician's view and the patient's identity are both
+  // language-independent — see DemoSession.patientNameEn.
+  const [nameEn, setNameEn] = useState<string | null>(null);
   const [ageText, setAgeText] = useState("");
   const [inMonths, setInMonths] = useState(false);
   const [sex, setSex] = useState<Sex | null>(null);
@@ -43,7 +46,10 @@ export function Demographics(props: { voice: Voice; session: SessionRef; speaker
       if (step === "confirm") return;
       const parsed = await api.parseDemographic(session, step, clip);
       if (parsed.value === null || parsed.value === undefined) return; // keep the fallback controls
-      if (step === "name") setName(String(parsed.value));
+      if (step === "name") {
+        setName(String(parsed.value));
+        setNameEn(parsed.value_en === null || parsed.value_en === undefined ? null : String(parsed.value_en));
+      }
       if (step === "age") {
         const years = Number(parsed.value);
         setInMonths(years < 1);
@@ -59,7 +65,9 @@ export function Demographics(props: { voice: Voice; session: SessionRef; speaker
           // review: a manually-typed field never went through its own confirm step, so this is
           // its only chance to catch a typo before it's submitted.
           if (name && !Number.isNaN(age)) {
-            props.onDone(await api.demographics(session, { name, age: Math.round(age * 100) / 100, sex: sexValue }));
+            props.onDone(await api.demographics(session, {
+              name, age: Math.round(age * 100) / 100, sex: sexValue, name_en: nameEn,
+            }));
           }
         } else {
           setStep("confirm");
@@ -75,7 +83,9 @@ export function Demographics(props: { voice: Voice; session: SessionRef; speaker
 
   const submit = async () => {
     if (!sex || !name || Number.isNaN(age)) return;
-    props.onDone(await api.demographics(session, { name, age: Math.round(age * 100) / 100, sex }));
+    props.onDone(await api.demographics(session, {
+      name, age: Math.round(age * 100) / 100, sex, name_en: nameEn,
+    }));
   };
 
   if (step === "confirm") {

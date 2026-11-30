@@ -30,7 +30,7 @@ test("3G: page ready ≤ 5 s and a full intake ≤ 5 MB", async ({ page, context
   await page.getByTestId("lang-en").click();
   await page.getByTestId("speaker-myself").click();
   await page.getByTestId("yes").click();
-  await page.getByTestId("doctor-search").fill("Rao");
+  await page.getByTestId("doctor-search").fill("Siddarth");
   await expect(page.getByTestId("doctor-row")).toHaveCount(1);
   await page.getByTestId("doctor-row").click();
   await page.getByTestId("yes").click();

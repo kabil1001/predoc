@@ -35,7 +35,13 @@ export interface DoctorListOut { doctors: DoctorOut[]; sorted_by: string; eligib
 export type MatchOut = DoctorOut & { score: number };
 export interface ConfirmDoctorOut { status: SessionStatus; doctor: DoctorBrief; next_prompt_id: string }
 export interface DemographicsOut { status: SessionStatus; next_prompt_id: string }
-export interface ParsedField { field: string; value: string | number | null; transcript: string }
+export interface ParsedField {
+  field: string;
+  value: string | number | null;
+  /** Same field parsed from the clip's English twin, when it carried one. */
+  value_en: string | number | null;
+  transcript: string;
+}
 export type InterviewOut = EngineInterviewOut;
 export type PromptOut = NonNullable<InterviewOut["prompt"]>;
 export interface TurnPreviewOut { text: string; confidence: number; low_confidence: boolean }
@@ -192,8 +198,8 @@ export const api = {
     Promise.resolve(run(s, (session) => session.confirmDoctor(doctorId))),
 
   parseDemographic: async (s: SessionRef, field: "name" | "age" | "sex", clip: Blob): Promise<ParsedField> => {
-    const { text } = await decodeClip(clip);
-    return get(s).parseDemographicClip(field, text);
+    const { text, textEn } = await decodeClip(clip);
+    return get(s).parseDemographicClip(field, text, textEn);
   },
 
   startInterview: (s: SessionRef): Promise<InterviewOut> => Promise.resolve(run(s, (session) => session.start())),
@@ -220,8 +226,11 @@ export const api = {
 
   useTapMode: (s: SessionRef): Promise<InterviewOut> => Promise.resolve(run(s, (session) => session.useTapMode())),
 
-  demographics: (s: SessionRef, body: { name: string; age: number; sex: "male" | "female" | "other" }): Promise<DemographicsOut> =>
-    Promise.resolve(run(s, (session) => session.setDemographics(body.name, body.age, body.sex))),
+  demographics: (
+    s: SessionRef,
+    body: { name: string; age: number; sex: "male" | "female" | "other"; name_en?: string | null },
+  ): Promise<DemographicsOut> =>
+    Promise.resolve(run(s, (session) => session.setDemographics(body.name, body.age, body.sex, body.name_en))),
 };
 
 export { doctorById };

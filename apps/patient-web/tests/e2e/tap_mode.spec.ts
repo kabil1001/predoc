@@ -9,12 +9,12 @@ test("no microphone: tap mode end to end", async ({ page }) => {
     // @ts-expect-error simulate a browser without MediaRecorder
     delete window.MediaRecorder;
   });
-  await toInterview(page, "en", { doctor: "Mehta" });
+  await toInterview(page, "en");
   await expect(page.getByTestId("tap-options")).toBeVisible();
   await expect(page.getByTestId("mic")).toHaveCount(0);
 
   await page.getByTestId("tap-symptom:fever").click();
-  await expect(page.getByTestId("caption")).toHaveText("Since when have you had this?");
+  await expect(page.getByTestId("caption")).toHaveText("Since when have you had this pain?");
   for (let i = 0; i < 25 && !(await page.getByTestId("recap").isVisible()); i++) {
     const opts = page.getByTestId("tap-options").locator("button");
     await expect(opts.first()).toBeVisible();

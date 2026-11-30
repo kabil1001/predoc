@@ -6,7 +6,7 @@ export async function toInterview(page: Page, lang = "hi", opts: { doctor?: stri
   await page.getByTestId(`lang-${lang}`).click();
   await page.getByTestId("speaker-myself").click();
   await page.getByTestId("yes").click();
-  await page.getByTestId("doctor-search").fill(opts.doctor ?? "Rao");
+  await page.getByTestId("doctor-search").fill(opts.doctor ?? "Siddarth");
   await expect(page.getByTestId("doctor-row")).toHaveCount(1);
   await page.getByTestId("doctor-row").click();
   await page.getByTestId("yes").click();

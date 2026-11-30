@@ -92,10 +92,13 @@ function readRegistry(day: string): TokenRegistry {
 export function patientKey(s: {
   doctor?: { doctorId: string } | null;
   patientName?: string | null;
+  patientNameEn?: string | null;
   patientAge?: number | null;
   patientSex?: string | null;
 }): string {
-  const name = (s.patientName ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  // The English name first, so the same person is one person whichever language they answered in.
+  const raw = s.patientNameEn?.trim() ? s.patientNameEn : (s.patientName ?? "");
+  const name = raw.trim().toLowerCase().replace(/\s+/g, " ");
   return [s.doctor?.doctorId ?? "?", name, s.patientAge ?? "?", s.patientSex ?? "?"].join("|");
 }
 
@@ -146,6 +149,10 @@ export class DemoSession {
   doctor: DoctorRow | null = null;
   questionSet: LoadedSet | null = null;
   patientName: string | null = null;
+  /** The patient's name in English, when the clip carried an English twin. Identity has to be
+   * language-independent: the same person answering in Hindi and in English would otherwise be
+   * stored as two different names, take two tokens, and show up as two patients. */
+  patientNameEn: string | null = null;
   patientAge: number | null = null;
   patientSex: string | null = null;
 
@@ -248,13 +255,24 @@ export class DemoSession {
     };
   }
 
-  parseDemographicClip(field: "name" | "age" | "sex", text: string): { field: string; value: string | number | null; transcript: string } {
+  parseDemographicClip(
+    field: "name" | "age" | "sex", text: string, textEn?: string | null,
+  ): { field: string; value: string | number | null; value_en: string | number | null; transcript: string } {
     requireStatus(this.status, new Set(["CONSENT", "DOCTOR_SELECT"]), "demographics");
     const parser = { name: parseName, age: parseAge, sex: parseSex }[field];
-    return { field, value: parser(text), transcript: text };
+    // The English twin is parsed with the same parser, so "मेरा नाम सुरेश पवार है" and
+    // "My name is Suresh Pawar" both yield "Suresh Pawar" for the clinician and for identity.
+    return {
+      field,
+      value: parser(text),
+      value_en: textEn?.trim() ? parser(textEn) : null,
+      transcript: text,
+    };
   }
 
-  setDemographics(name: string, age: number, sex: "male" | "female" | "other"): { status: SessionStatus; next_prompt_id: string } {
+  setDemographics(
+    name: string, age: number, sex: "male" | "female" | "other", nameEn?: string | null,
+  ): { status: SessionStatus; next_prompt_id: string } {
     requireStatus(this.status, new Set(["CONSENT", "DOCTOR_SELECT"]), "demographics");
     if (this.speakerRole === "patient" && age < 18) {
       this.status = "DECLINED";
@@ -263,6 +281,10 @@ export class DemoSession {
       return { status: this.status, next_prompt_id: "needs_guardian" };
     }
     this.patientName = name.trim();
+    // A name already written in Latin script is its own English form — that covers a typed name,
+    // which has no spoken English twin to parse. Anything else stays unset rather than guessed at.
+    const latinOnly = /^[\p{Script=Latin}\p{Mark}\d\s.'-]+$/u.test(this.patientName);
+    this.patientNameEn = nameEn?.trim() ? nameEn.trim() : (latinOnly ? this.patientName : null);
     this.patientAge = age;
     this.patientSex = sex;
     this.status = "DEMOGRAPHICS";
@@ -325,9 +347,9 @@ export class DemoSession {
 
   private pushTurn(
     speaker: "patient" | "predoc", text: string, questionId: string | null,
-    prefixId: string | null = null,
+    prefixId: string | null = null, textEn: string | null = null,
   ): void {
-    this.turns.push({ speaker, text, question_id: questionId, prefix_id: prefixId });
+    this.turns.push({ speaker, text, question_id: questionId, prefix_id: prefixId, text_en: textEn });
     this.nextTurnId += 1;
   }
 
@@ -413,12 +435,15 @@ export class DemoSession {
       if (!tapUpdate) throw new ApiError(422, { error: "invalid_tap_value" });
       const label = tapOptions(pending, lang).find((o) => o.value === input.tapValue)?.label ?? input.tapValue;
       text = label;
-      this.pushTurn("patient", label, pending?.id ?? null);
+      this.pushTurn("patient", label, pending?.id ?? null, null, label);
     } else {
       text = (input.text ?? "").trim();
       const confidence = input.confidence ?? 0.0;
       sttLow = !text || confidence < LOW_STT_CONFIDENCE;
-      this.pushTurn("patient", text, pending ? pending.id : (this.correcting ? CORRECTION_ID : null));
+      this.pushTurn(
+        "patient", text, pending ? pending.id : (this.correcting ? CORRECTION_ID : null),
+        null, input.textEn ?? null,
+      );
     }
 
     let findings: FindingUpdate[] = [];

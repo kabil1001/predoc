@@ -35,12 +35,12 @@ test("QR → language → speaker → consent → doctor → demographics, mic o
   await page.getByTestId("yes").click();
 
   // Doctor picker: typed search, read-back confirmation (FR-012, FR-014).
-  await page.getByTestId("doctor-search").fill("meh");
+  await page.getByTestId("doctor-search").fill("sidd");
   await expect(page.getByTestId("doctor-row")).toHaveCount(1);
-  await expect(page.getByTestId("doctor-row")).toContainText("Dr. Rajesh Mehta");
-  await expect(page.getByTestId("doctor-row")).toContainText("कमरा 14");
+  await expect(page.getByTestId("doctor-row")).toContainText("Dr. Siddarth Menon");
+  await expect(page.getByTestId("doctor-row")).toContainText("कमरा D1");
   await page.getByTestId("doctor-row").click();
-  await expect(page.getByTestId("caption")).toContainText("Dr. Rajesh Mehta");
+  await expect(page.getByTestId("caption")).toContainText("Dr. Siddarth Menon");
   await page.getByTestId("yes").click();
 
   // Mic exists from here on, and requests permission only when tapped.
@@ -59,11 +59,11 @@ test("QR → language → speaker → consent → doctor → demographics, mic o
   await expect(page.getByTestId("caption")).toContainText("Ramesh Kumar, 52 साल");
   await page.getByTestId("yes").click();
   // Handed over to feature 002's interview: the opening question in Hindi.
-  await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
+  await expect(page.getByTestId("caption")).toContainText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 
   // Reload resumes at the same place (FR-009 / INT-FR-012).
   await page.reload();
-  await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
+  await expect(page.getByTestId("caption")).toContainText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 });
 
 test("declining consent ends with 'see the doctor as usual' and no mic request", async ({ page }) => {
@@ -83,7 +83,7 @@ test("caregiver path addresses questions to the caregiver (FR-006, T055)", async
   await page.getByTestId("speaker-other").click();
   await page.getByTestId("relation-mother").click();
   await page.getByTestId("yes").click();
-  await page.getByTestId("doctor-search").fill("Rao");
+  await page.getByTestId("doctor-search").fill("Siddarth");
   await expect(page.getByTestId("doctor-row")).toHaveCount(1);
   await page.getByTestId("doctor-row").click();
   await page.getByTestId("yes").click();

@@ -257,16 +257,21 @@ test("review (back/forward) pairs every question with its own real answer, inclu
   ]);
 });
 
-// One patient, one token. The engine used to hand out the next number on every submission, so
-// replaying the demo climbed 001, 002, 003… and the doctor view filled with rows that were all the
-// same person. allocateToken() now keys on the patient (doctor + name + age + sex) for the IST day
-// and returns the token they already hold.
+// One patient, one token — across languages too. The engine used to hand out the next number on
+// every submission, so replaying the demo climbed 001, 002, 003… and the doctor view filled with
+// rows that were all the same person. allocateToken() now keys on the patient (doctor + name + age
+// + sex) for the IST day and returns the token they already hold.
+//
+// The two runs are deliberately in DIFFERENT languages. Identity is keyed on the patient's name in
+// English (DemoSession.patientNameEn, parsed from the clip's English twin), because the spoken
+// name differs per language — "सुरेश पवार" and "Suresh Pawar" are one man, and keying on what was
+// said would have made him two patients with two tokens.
 test("the same patient gets the same token however many times the demo is replayed", async ({ page }) => {
   const events: CaptureEvent[] = [];
   const tokens: string[] = [];
 
-  for (let run = 0; run < 2; run++) {
-    await toInterview(page, "en", events);
+  for (const lang of ["hi", "en"] as const) {
+    await toInterview(page, lang, events);
     await answerAllInterviewQuestions(page, events);
     await expect(page.getByTestId("recap")).toBeVisible();
     await page.getByTestId("recap-confirm").click();
@@ -275,7 +280,7 @@ test("the same patient gets the same token however many times the demo is replay
   }
 
   expect(tokens[0]).toMatch(/^\d{3}$/);
-  expect(tokens[1], `replaying the same intake must not issue a second token: ${JSON.stringify(tokens)}`)
+  expect(tokens[1], `the same patient in another language must not take a second token: ${JSON.stringify(tokens)}`)
     .toBe(tokens[0]);
 
   // …and the doctor must see one patient, not one row per replay. Two journeys above means two
@@ -286,4 +291,61 @@ test("the same patient gets the same token however many times the demo is replay
   await expect(cards, "two replays of one patient must list as a single intake").toHaveCount(1);
   await expect(cards.first()).toContainText(`Token ${tokens[0]}`);
   await expect(cards.first()).toContainText("Suresh Pawar");
+});
+
+// The doctor reads English, always. The patient engine stores what was actually said — that is
+// what the patient's own review replays — so a Hindi intake used to reach the doctor in Devanagari:
+// the name, every answer in the questionnaire, every patient line in the transcript. Each of those
+// now prefers the clip's English twin (TranscriptTurn.text_en, DemoSession.patientNameEn).
+test("a Hindi intake reaches the doctor entirely in English", async ({ page }) => {
+  const events: CaptureEvent[] = [];
+  await toInterview(page, "hi", events);
+  await answerAllInterviewQuestions(page, events);
+  await page.getByTestId("recap-confirm").click();
+  await page.waitForSelector('[data-testid="token"]', { timeout: 10_000 });
+
+  await page.goto("/doctor");
+  await page.waitForTimeout(800);
+  await page.locator(".session-card").first().click();
+  await page.getByTestId("show-questionnaire").click();
+  await expect(page.getByTestId("questionnaire")).toBeVisible();
+
+  await expect(page.locator(".detail-header h2")).toHaveText("Suresh Pawar");
+
+  const devanagari = /[ऀ-ॿ]/;
+  const shown = [
+    (await page.locator(".detail-header h2").textContent()) ?? "",
+    ...(await page.locator(".summary-row-value").allTextContents()),
+    ...(await page.locator(".qa-question").allTextContents()),
+    ...(await page.locator(".qa-answer").allTextContents()),
+  ];
+  const untranslated = shown.filter((t) => devanagari.test(t));
+  expect(untranslated, `the doctor view must be English only: ${JSON.stringify(untranslated)}`).toEqual([]);
+});
+
+// The two progress indicators on the interview screen must agree. The bar used to fill with
+// elapsed time against the 8-minute limit while the counter beside it counted questions, so a
+// patient answering briskly saw "9 / 11" above a bar that was barely a third full. A patient reads
+// the bar as "how much of this is left", and what is left is questions.
+test("the progress bar tracks the question counter, not the clock", async ({ page }) => {
+  const events: CaptureEvent[] = [];
+  await toInterview(page, "en", events);
+
+  for (let i = 0; i < 20; i++) {
+    if (await page.getByTestId("recap").isVisible().catch(() => false)) break;
+    // .progress animates its width over 400ms; measure once it has settled.
+    await page.waitForTimeout(600);
+    const nav = ((await page.locator(".qa-nav-step").textContent()) ?? "").trim();
+    const [n, total] = nav.split("/").map((s) => Number(s.trim()));
+    const barPct = await page.locator(".progress > div").evaluate((el) => {
+      const parent = el.parentElement as HTMLElement;
+      return (el.getBoundingClientRect().width / parent.getBoundingClientRect().width) * 100;
+    });
+    expect(Math.abs(barPct - (n / total) * 100), `bar ${barPct.toFixed(0)}% vs counter ${nav}`)
+      .toBeLessThanOrEqual(2);
+
+    await pressOnceAndConfirm(page, `interview-${i}`, events);
+    await page.waitForSelector('[data-testid="mic"], [data-testid="recap"]', { timeout: 20_000 });
+  }
+  await expect(page.getByTestId("recap")).toBeVisible();
 });

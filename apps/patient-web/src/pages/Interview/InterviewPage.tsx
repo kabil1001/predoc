@@ -32,8 +32,6 @@ export function InterviewPage(props: {
   const [error, setError] = useState(false);
   const [history, setHistory] = useState<QA[]>([]);
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState(props.initial.elapsed_seconds ?? 0);
-  const limit = props.initial.time_limit_seconds ?? 480;
   const scripted = useScriptedDemo();
 
   const va = useVoiceAnswer<InterviewOut>({
@@ -80,7 +78,6 @@ export function InterviewPage(props: {
 
   const handle = useCallback(
     (out: InterviewOut) => {
-      if (out.elapsed_seconds !== undefined && out.elapsed_seconds !== null) setElapsed(out.elapsed_seconds);
       if (out.status !== "INTERVIEW") return onStatus(out);
       if (out.prompt) setPrompt(out.prompt);
     },
@@ -157,7 +154,7 @@ export function InterviewPage(props: {
       promptId={reviewing ? `review-${reviewIndex}` : (prompt?.question_id ?? undefined)}
       caption={reviewing ? (viewed?.caption ?? "") : (prompt?.caption ?? "…")}
       audioBase64={reviewing ? null : prompt?.audio_base64}
-      progress={reviewing ? undefined : progressValue(elapsed, limit)}
+      progress={reviewing ? undefined : questionProgress(prompt)}
     >
       {error && <p className="error" role="status">{t(lang, "something_wrong")}</p>}
 
@@ -214,6 +211,14 @@ export function InterviewPage(props: {
   );
 }
 
-function progressValue(elapsed: number, limit: number): number {
-  return Math.min(1, elapsed / limit);
+/** The bar tracks the question counter underneath it, not the clock.
+ *
+ * It used to fill with elapsed time against the 8-minute limit, which meant the two progress
+ * indicators on the same screen disagreed: the counter could read "9 / 11" while the bar sat
+ * near empty because the patient had answered quickly. A patient reads the bar as "how much of
+ * this is left", and what is left is questions. The time limit still exists — the planner
+ * enforces it (planner.ts TIME_LIMIT_S) — it just is not what this bar is about. */
+function questionProgress(prompt: PromptOut | null): number | undefined {
+  if (!prompt?.question_total) return undefined;
+  return Math.min(1, prompt.question_number / prompt.question_total);
 }

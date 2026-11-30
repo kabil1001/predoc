@@ -140,6 +140,10 @@ export interface TranscriptTurn {
   speaker: "patient" | "predoc";
   text: string;
   question_id: string | null;
+  /** The English twin of `text` for a patient turn, when the clip carried one (see
+   * engine/fakeSpeech.ts). The doctor only ever reads English, so this is what their view shows;
+   * `text` stays exactly what the patient said, which is what the patient's own review replays. */
+  text_en?: string | null;
   /** Prompt-string id of a fixed line that preceded the question on this turn — currently the
    * guardrail deflections (`doctor_will_explain`, `ask_doctor_medicines`). `transcript()`
    * re-renders questions from the question set so captions follow the current language, which

@@ -40,3 +40,4 @@ dist/
 
 # Local debugging screenshots, not project content
 errorsimage/
+.vercel

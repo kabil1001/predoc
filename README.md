@@ -42,7 +42,7 @@ answer" plays a convincing listening/processing animation and then feeds the nex
 line from `apps/patient-web/src/engine/data/demo-conversation.json` straight into the local
 engine — no real
 microphone or speech recognition involved, so the same journey (chest pain radiating to the arm,
-the demo-only Dr. Arjun Shah, patient Suresh Pawar) plays back identically every time, in any of
+Dr. Siddarth Menon, patient Suresh Pawar) plays back identically every time, in any of
 the five offered languages (`OFFERED_LANGUAGES` in `services/prompts.ts`: Hindi, English, Tamil,
 Telugu and Kannada — the last three machine-translated and not yet native-reviewed). Running `apps/patient-web` on its own (`npm run dev:patient`,
 `:5173`) is unaffected by any of this — real typed/tapped answers are still understood by the

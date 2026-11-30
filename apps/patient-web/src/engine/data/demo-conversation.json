@@ -14,7 +14,7 @@
       "te",
       "kn"
     ],
-    "source": "THE single source of truth for the scripted live-demo conversation: each turn holds the question, its answer(s) and every offered language's wording in one row. Replaces the old split between question-set-demo-chest-pain.json (questions, 11 languages) and apps/demo-web/src/data/demoScript.ts (answers, 5 languages), which had to be hand-synced through a bare id string and made a question-with-two-answers (q02) impossible to see. Demo-only: a flat, unconditional 14-question set used solely by the seeded demo doctor \"Dr. Arjun Shah\" for patient Suresh Pawar (58, male). NOT a real doctor's compliant question set - it skips pregnancy screening, which FR-006 requires of a real published set. The general-medicine set and every other doctor are untouched. Answer wording is load-bearing: each line is chosen to parse under engine/offlineTurnModel.ts (yes/no tokens, duration units, the 0-10 scale) and to avoid the guardrail cue phrases - see each answer's `note`. Every question is answered straight, on the first ask: no answer may hit a DIAGNOSIS/MEDICINE/CORRECTION cue, because a cue hit suppresses the finding and re-asks the question. `answers` stays a list because the engine and ScriptedDemoProvider both support a step with several lines; no row needs one today."
+    "source": "THE single source of truth for the scripted live-demo conversation: each turn holds the question, its answer(s) and every offered language's wording in one row. Replaces the old split between question-set-demo-chest-pain.json (questions, 11 languages) and apps/demo-web/src/data/demoScript.ts (answers, 5 languages), which had to be hand-synced through a bare id string and made a question-with-two-answers (q02) impossible to see. Demo-only: a flat, unconditional 11-question set used by Dr. Siddarth Menon - the only doctor in this build's roster - for patient Suresh Pawar (58, male). NOT a real doctor's compliant question set: it skips pregnancy screening, which FR-006 requires of a real published set. The general-medicine set is still bundled but no doctor uses it any more. Answer wording is load-bearing: each line is chosen to parse under engine/offlineTurnModel.ts (yes/no tokens, duration units, the 0-10 scale) and to avoid the guardrail cue phrases - see each answer's `note`. Every question is answered straight, on the first ask: no answer may hit a DIAGNOSIS/MEDICINE/CORRECTION cue, because a cue hit suppresses the finding and re-asks the question. `answers` stays a list because the engine and ScriptedDemoProvider both support a step with several lines; no row needs one today."
   },
   "history_relevance": {},
   "turns": [
@@ -24,14 +24,14 @@
       "note": "Doctor pick screen: spoken name, fuzzy-matched by engine/voiceMatch.ts.",
       "answers": [
         {
-          "note": "Matches Dr. Arjun Shah.",
-          "text_en": "Shah",
+          "note": "Matches Dr. Siddarth Menon, the only doctor in this build's roster.",
+          "text_en": "Siddarth",
           "text": {
-            "en": "Shah",
-            "hi": "शाह",
-            "ta": "ஷாஹ்",
-            "te": "షాహ్",
-            "kn": "ಷಾಹ್"
+            "en": "Siddarth",
+            "hi": "सिद्धार्थ",
+            "ta": "சித்தார்த்",
+            "te": "సిద్ధార్థ్",
+            "kn": "ಸಿದ್ಧಾರ್ಥ್"
           }
         }
       ]

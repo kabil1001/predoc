@@ -93,6 +93,7 @@ interface StoredSession {
   doctor?: { doctorId: string; fullName: string; department: string } | null;
   questionSet?: { questions: { key: string; text: Record<string, string> }[] } | null;
   patientName?: string | null;
+  patientNameEn?: string | null;
   patientAge?: number | null;
   patientSex?: string | null;
   findings?: Finding[];
@@ -148,11 +149,17 @@ function completedFor(doctorId: string): { id: string; s: StoredSession }[] {
   });
 }
 
+/** The doctor reads English, always — whichever language the patient answered in. Falls back to
+ * what was actually said only when no English form exists, which is better than showing nothing. */
+function englishName(s: StoredSession): string | null {
+  return s.patientNameEn?.trim() ? s.patientNameEn : (s.patientName ?? null);
+}
+
 function listItem(id: string, s: StoredSession): SessionListItem {
   return {
     session_id: id,
     token: s.token ?? null,
-    patient_name: s.patientName ?? null,
+    patient_name: englishName(s),
     patient_age: s.patientAge ?? null,
     patient_sex: s.patientSex ?? null,
     urgent: Boolean(s.urgentRaised),
@@ -176,7 +183,8 @@ function questionnaire(s: StoredSession): QuestionAnswerOut[] {
           ? null
           : { question_id: turn.question_id, question: textFor(turn.question_id) };
     } else if (pending) {
-      out.push({ ...pending, answer: turn.text });
+      // English twin wherever the clip carried one — see TranscriptTurn.text_en.
+      out.push({ ...pending, answer: turn.text_en?.trim() || turn.text });
       pending = null;
     }
   }
@@ -211,7 +219,7 @@ export const api = {
     return Promise.resolve({
       session_id: sessionId,
       token: s.token ?? null,
-      patient_name: s.patientName ?? null,
+      patient_name: englishName(s),
       patient_age: s.patientAge ?? null,
       patient_sex: s.patientSex ?? null,
       speaker_role: s.speakerRole ?? null,
@@ -235,8 +243,13 @@ export const api = {
       turns: (s.turns ?? []).map((turn, i) => ({
         seq: i,
         speaker: turn.speaker,
-        text_en: turn.text,
-        language: s.language ?? "en",
+        // PreDoc's own lines are re-rendered in English by the patient engine's transcript();
+        // a patient line uses its English twin when the clip carried one.
+        text_en: turn.speaker === "patient" ? turn.text_en?.trim() || turn.text : turn.text,
+        // Tagged only when the line is NOT English, so the doctor can see at a glance which lines
+        // are the patient's own words untranslated rather than assuming everything was spoken in
+        // English.
+        language: turn.speaker === "patient" && !turn.text_en?.trim() ? (s.language ?? "en") : "en",
         low_fidelity: false,
       })),
       questionnaire: questionnaire(s),
