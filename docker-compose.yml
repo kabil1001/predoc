@@ -1,0 +1,18 @@
+# Start the whole demo with one command:
+#
+#   docker compose up
+#
+# Then open http://localhost:3000 — the landing screen offers the patient journey and the
+# doctor view. No API keys, no .env file and no network access are required: the interview
+# engine and all demo data are compiled into the client bundle.
+
+services:
+  predoc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: predoc-demo:latest
+    container_name: predoc-demo
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

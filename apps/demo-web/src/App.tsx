@@ -46,7 +46,13 @@ function Landing() {
           does rather than repeating the name. */}
       <h1>Voice-first patient intake</h1>
       <p className="demo-landing-sub">
-        Pick a view — both run entirely in this browser, on the same bundled demo data.
+        Patients answer the doctor's own questions out loud, in their own language. The doctor
+        opens a structured English summary — complaint, red flags, history — before the
+        consultation starts.
+      </p>
+      <p className="demo-landing-note">
+        Pick a view. Both run entirely in this browser, on the same bundled demo data — no
+        server, no account, no API key.
       </p>
       <div className="demo-landing-cards">
         <a className="demo-card" href="/h/city-general">

@@ -85,6 +85,16 @@
   text-wrap: pretty;
 }
 
+.demo-landing-note {
+  color: var(--muted);
+  max-width: 30rem;
+  margin: 0.7rem 0 0;
+  line-height: 1.5;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  text-wrap: pretty;
+}
+
 .demo-landing-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));

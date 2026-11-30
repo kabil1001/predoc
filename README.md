@@ -1,12 +1,43 @@
 # PreDoc
 
-Voice-first patient intake PWA. This repository is currently a **fully static, offline,
-predetermined-data demo of the patient-facing conversational flow only** — no database, no
-backend process, and no network calls at all. See
-`.specify/memory/constitution.md`'s "Current Deployment Mode" section for what that means and
-what it gives up versus a real deployment, and `specs/00x-*/` for the per-feature specs (some
-requirements there are annotated with a 2026-11-29 amendment note where this build's guarantee is
-reduced from what a real backend would provide).
+**Voice-first patient intake.** A patient scans a QR code in the waiting room, answers the
+doctor's own questions out loud in their own language, and the doctor opens a structured,
+English summary — complaint in the patient's own words, red flags, severity, history, and the
+full transcript — before the consultation starts.
+
+**Live demo:** https://predoc-health.vercel.app
+
+## Quick start
+
+One command, no configuration:
+
+```bash
+docker compose up
+```
+
+Then open **http://localhost:3000**. The landing screen offers two views:
+
+- **Patient experience** — the full journey: language → consent → doctor → demographics →
+  11-question voice interview → recap → queue token.
+- **Doctor view** — a completed intake, with findings, red flags and the whole conversation.
+
+**No API keys, no `.env` file and no backend are required.** The interview engine, the question
+sets, the doctor roster and the demo conversation are all compiled into the client bundle, so the
+app starts and shows its main screen with nothing configured. `.env.example` documents the single
+optional variable (`PORT`, for the local dev servers only).
+
+The only outbound request the app makes is to Google Fonts for typography. It is non-blocking —
+with no internet the app still works end to end and falls back to system fonts.
+
+Without Docker:
+
+```bash
+npm install
+npm run dev:demo      # vite dev server on http://localhost:5175
+```
+
+`make demo` does the same; `make help` lists the other targets (`patient`, `lint`, `typecheck`,
+`test-e2e`, …).
 
 ## Architecture
 
@@ -22,17 +53,18 @@ current question, elapsed time, …) lives in memory and is mirrored to `localSt
 in the same browser tab resumes correctly — it does not survive a different device or a cleared
 cache.
 
-## Running it
+This is a **prototype**: a fully static, offline demo of the patient-facing conversational flow,
+with no database and no server process. See `.specify/memory/constitution.md`'s "Current
+Deployment Mode" section for what that gives up versus a real deployment, and `specs/00x-*/` for
+the per-feature specs (some requirements there carry a 2026-11-29 amendment note where this
+build's guarantee is reduced from what a real backend would provide).
 
-```bash
-npm install
-npm run dev:demo      # vite dev server on :5175 — the combined demo UI
-```
+### How it is served
 
-Open `http://localhost:5175` — a landing page lets you pick **Patient experience**, which runs the
-full language → speaker role → consent → doctor pick → voice/tap interview → recap → token flow,
-entirely client-side. `make demo` does the same thing. `make help` lists the other targets
-(`patient`, `lint`, `typecheck`, …).
+`docker compose up` builds `apps/demo-web` (which compiles `apps/patient-web` and
+`apps/doctor-web` from source) into static files and serves them with nginx on port 3000.
+`/h/{slug}`, `/s/{id}` and `/doctor` are client-side routes, so nginx falls back to `index.html`
+for them — see `docker/nginx.conf`.
 
 ### The scripted presenter flow
 

@@ -41,3 +41,6 @@ dist/
 # Local debugging screenshots, not project content
 errorsimage/
 .vercel
+
+# TypeScript incremental build artifacts
+*.tsbuildinfo

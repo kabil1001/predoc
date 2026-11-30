@@ -1,0 +1,554 @@
+{
+  "status": "COMPLETE",
+  "language": "en",
+  "speakerRole": "patient",
+  "caregiverRelation": null,
+  "doctor": {
+    "doctorId": "doctor-1",
+    "doctorCode": "DR-0001",
+    "fullName": "Dr. Siddarth Menon",
+    "department": "General Medicine",
+    "roomNo": "D1",
+    "active": true,
+    "visibleInList": true,
+    "published": true,
+    "questionSetKey": "demo-chest-pain"
+  },
+  "questionSet": {
+    "key": "demo-chest-pain",
+    "history_relevance": {},
+    "questions": [
+      {
+        "key": "q01",
+        "group": "opening",
+        "symptom_keys": null,
+        "fact_key": "chief_complaint",
+        "answer_type": "free_text",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 1,
+        "text": {
+          "en": "This is to record your symptoms and your health history for the doctor. Please tell me what problem brings you here today.",
+          "hi": "यह आपके लक्षण और स्वास्थ्य इतिहास डॉक्टर के लिए दर्ज करने के लिए है। बताइए, आज आप किस तकलीफ़ के लिए आए हैं?",
+          "ta": "இது உங்கள் அறிகுறிகளையும் உடல்நலப் பின்னணியையும் மருத்துவருக்காகப் பதிவு செய்வதற்கு. சொல்லுங்கள், இன்று என்ன பிரச்சனைக்காக வந்தீர்கள்?",
+          "te": "ఇది మీ లక్షణాలను, ఆరోగ్య చరిత్రను డాక్టర్ కోసం నమోదు చేయడానికి. చెప్పండి, ఈ రోజు ఏ సమస్య కోసం వచ్చారు?",
+          "kn": "ಇದು ನಿಮ್ಮ ಲಕ್ಷಣಗಳನ್ನು ಮತ್ತು ಆರೋಗ್ಯ ಇತಿಹಾಸವನ್ನು ವೈದ್ಯರಿಗಾಗಿ ದಾಖಲಿಸಲು. ಹೇಳಿ, ಇಂದು ಯಾವ ತೊಂದರೆಗಾಗಿ ಬಂದಿದ್ದೀರಿ?"
+        }
+      },
+      {
+        "key": "q02",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "chest_pain.duration",
+        "answer_type": "duration",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 2,
+        "text": {
+          "en": "Since when have you had this pain?",
+          "hi": "यह दर्द कब से है?",
+          "ta": "இந்த வலி எப்போதிலிருந்து இருக்கிறது?",
+          "te": "ఈ నొప్పి ఎప్పటి నుండి ఉంది?",
+          "kn": "ಈ ನೋವು ಯಾವಾಗಿನಿಂದ ಇದೆ?"
+        }
+      },
+      {
+        "key": "q03",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "chest_pain.severity",
+        "answer_type": "scale_0_10",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 3,
+        "text": {
+          "en": "How bad is the pain, from 0 to 10? 10 is the worst.",
+          "hi": "दर्द 0 से 10 में कितना तेज़ है? 10 मतलब सबसे ज़्यादा।",
+          "ta": "வலி 0 முதல் 10-ல் எவ்வளவு அதிகம்? 10 என்றால் மிக அதிகம்.",
+          "te": "నొప్పి 0 నుండి 10 లో ఎంత ఎక్కువగా ఉంది? 10 అంటే చాలా ఎక్కువ.",
+          "kn": "ನೋವು 0 ರಿಂದ 10 ರಲ್ಲಿ ಎಷ್ಟು ಹೆಚ್ಚಿದೆ? 10 ಅಂದರೆ ಅತಿ ಹೆಚ್ಚು."
+        }
+      },
+      {
+        "key": "q04",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "chest_pain.radiation",
+        "answer_type": "yes_no",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 4,
+        "text": {
+          "en": "Does the pain spread to your arm, jaw or back?",
+          "hi": "क्या दर्द हाथ, जबड़े या पीठ की तरफ़ जाता है?",
+          "ta": "வலி கை, தாடை அல்லது முதுகு பக்கம் பரவுகிறதா?",
+          "te": "నొప్పి చేయి, దవడ లేదా వీపు వైపు వెళ్తుందా?",
+          "kn": "ನೋವು ಕೈ, ದವಡೆ ಅಥವಾ ಬೆನ್ನಿನ ಕಡೆಗೆ ಹೋಗುತ್ತದೆಯೇ?"
+        }
+      },
+      {
+        "key": "q05",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "chest_pain.exertion",
+        "answer_type": "yes_no",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 5,
+        "text": {
+          "en": "Does the pain get worse when you walk or climb stairs?",
+          "hi": "चलने या सीढ़ी चढ़ने पर दर्द बढ़ता है?",
+          "ta": "நடக்கும்போது அல்லது படி ஏறும்போது வலி அதிகமாகிறதா?",
+          "te": "నడిచేటప్పుడు లేదా మెట్లు ఎక్కేటప్పుడు నొప్పి ఎక్కువవుతుందా?",
+          "kn": "ನಡೆಯುವಾಗ ಅಥವಾ ಮೆಟ್ಟಿಲು ಹತ್ತುವಾಗ ನೋವು ಹೆಚ್ಚಾಗುತ್ತದೆಯೇ?"
+        }
+      },
+      {
+        "key": "q06",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "sweating.present",
+        "answer_type": "yes_no",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 6,
+        "text": {
+          "en": "Do you sweat when the pain comes?",
+          "hi": "क्या दर्द के साथ पसीना आता है?",
+          "ta": "வலியுடன் வியர்க்கிறதா?",
+          "te": "నొప్పితో పాటు చెమట పడుతుందా?",
+          "kn": "ನೋವಿನ ಜೊತೆ ಬೆವರು ಬರುತ್ತದೆಯೇ?"
+        }
+      },
+      {
+        "key": "q07",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "medicines.current",
+        "answer_type": "free_text",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 7,
+        "text": {
+          "en": "Are you taking any medicines at the moment?",
+          "hi": "क्या आप अभी कोई दवा ले रहे हैं?",
+          "ta": "நீங்கள் இப்போது ஏதாவது மருந்து சாப்பிடுகிறீர்களா?",
+          "te": "మీరు ఇప్పుడు ఏవైనా మందులు వాడుతున్నారా?",
+          "kn": "ನೀವು ಈಗ ಯಾವುದಾದರೂ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀರಾ?"
+        }
+      },
+      {
+        "key": "q08",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "allergy.drug",
+        "answer_type": "free_text",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 8,
+        "text": {
+          "en": "Are you allergic to any medicine?",
+          "hi": "क्या किसी दवा से आपको एलर्जी है?",
+          "ta": "ஏதாவது மருந்தால் உங்களுக்கு ஒவ்வாமை இருக்கிறதா?",
+          "te": "ఏదైనా మందు వల్ల మీకు అలర్జీ ఉందా?",
+          "kn": "ಯಾವುದಾದರೂ ಔಷಧಿಯಿಂದ ನಿಮಗೆ ಅಲರ್ಜಿ ಇದೆಯೇ?"
+        }
+      },
+      {
+        "key": "q09",
+        "group": "safety",
+        "symptom_keys": null,
+        "fact_key": "tests_done",
+        "answer_type": "free_text",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 9,
+        "text": {
+          "en": "Have you had any tests for this, like blood tests or an ECG?",
+          "hi": "क्या आपने इसके लिए कोई जांच करवाई है, जैसे खून की जांच या ईसीजी?",
+          "ta": "இதற்காக நீங்கள் ஏதேனும் பரிசோதனைகள் செய்துள்ளீர்களா, இரத்த பரிசோதனை அல்லது ஈசிஜி போன்றவை?",
+          "te": "దీని కోసం మీరు ఏవైనా పరీక్షలు చేయించుకున్నారా, రక్త పరీక్ష లేదా ఈసీజీ వంటివి?",
+          "kn": "ಇದಕ್ಕಾಗಿ ನೀವು ಯಾವುದಾದರೂ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿಕೊಂಡಿದ್ದೀರಾ, ರಕ್ತ ಪರೀಕ್ಷೆ ಅಥವಾ ಇಸಿಜಿಯಂತಹ?"
+        }
+      },
+      {
+        "key": "q10",
+        "group": "history",
+        "symptom_keys": null,
+        "fact_key": "history.conditions",
+        "answer_type": "free_text",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 1,
+        "text": {
+          "en": "Do you have any long-term illness — diabetes, high blood pressure, heart trouble or anything else?",
+          "hi": "क्या आपको कोई पुरानी तकलीफ़ है — शुगर, ब्लड प्रेशर, दिल की तकलीफ़ या कुछ और?",
+          "ta": "உங்களுக்கு ஏதேனும் நீண்டகாலப் பிரச்சனை இருக்கிறதா — சர்க்கரை, ரத்த அழுத்தம், இதயப் பிரச்சனை அல்லது வேறு ஏதாவது?",
+          "te": "మీకు ఏదైనా దీర్ఘకాలిక సమస్య ఉందా — షుగర్, రక్తపోటు, గుండె సమస్య లేదా ఇంకేదైనా?",
+          "kn": "ನಿಮಗೆ ಯಾವುದಾದರೂ ದೀರ್ಘಕಾಲದ ತೊಂದರೆ ಇದೆಯೇ — ಸಕ್ಕರೆ, ರಕ್ತದೊತ್ತಡ, ಹೃದಯದ ತೊಂದರೆ ಅಥವಾ ಬೇರೇನಾದರೂ?"
+        }
+      },
+      {
+        "key": "q11",
+        "group": "history",
+        "symptom_keys": null,
+        "fact_key": "history.tobacco",
+        "answer_type": "yes_no",
+        "choices": null,
+        "always_ask": true,
+        "locked": false,
+        "condition": null,
+        "priority": 2,
+        "text": {
+          "en": "Do you smoke or chew tobacco?",
+          "hi": "क्या आप बीड़ी-सिगरेट पीते हैं या तंबाकू खाते हैं?",
+          "ta": "நீங்கள் புகைப்பிடிக்கிறீர்களா அல்லது புகையிலை பயன்படுத்துகிறீர்களா?",
+          "te": "మీరు పొగ తాగుతారా లేదా పొగాకు వాడుతారా?",
+          "kn": "ನೀವು ಧೂಮಪಾನ ಮಾಡುತ್ತೀರಾ ಅಥವಾ ತಂಬಾಕು ಬಳಸುತ್ತೀರಾ?"
+        }
+      }
+    ]
+  },
+  "patientName": "Suresh Pawar",
+  "patientNameEn": "Suresh Pawar",
+  "patientAge": 58,
+  "patientSex": "male",
+  "findings": [
+    {
+      "id": "t2#0",
+      "fact_key": "chest_pain.present",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "chest pain",
+      "status": "answered",
+      "source_turn_ids": [
+        "t2"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t2#1",
+      "fact_key": "breathlessness.present",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "breathlessness",
+      "status": "answered",
+      "source_turn_ids": [
+        "t2"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t4#0",
+      "fact_key": "chest_pain.duration",
+      "kind": "symptom_detail",
+      "value": "2 day",
+      "value_text_en": "2 day(s)",
+      "status": "answered",
+      "source_turn_ids": [
+        "t4"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t6#0",
+      "fact_key": "chest_pain.severity",
+      "kind": "symptom_detail",
+      "value": 8,
+      "value_text_en": "8/10",
+      "status": "answered",
+      "source_turn_ids": [
+        "t6"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t8#0",
+      "fact_key": "chest_pain.radiation",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "yes (Does the pain spread to your arm, jaw or back?)",
+      "status": "answered",
+      "source_turn_ids": [
+        "t8"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t10#0",
+      "fact_key": "chest_pain.exertion",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "yes (Does the pain get worse when you walk or climb stairs?)",
+      "status": "answered",
+      "source_turn_ids": [
+        "t10"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t12#0",
+      "fact_key": "sweating.present",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "yes (Do you sweat when the pain comes?)",
+      "status": "answered",
+      "source_turn_ids": [
+        "t12"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t14#0",
+      "fact_key": "medicines.current",
+      "kind": "background",
+      "value": "Yes, I take a tablet for blood pressure every morning",
+      "value_text_en": "Yes, I take a tablet for blood pressure every morning",
+      "status": "answered",
+      "source_turn_ids": [
+        "t14"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t16#0",
+      "fact_key": "allergy.drug",
+      "kind": "negative",
+      "value": false,
+      "value_text_en": "no",
+      "status": "answered",
+      "source_turn_ids": [
+        "t16"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t18#0",
+      "fact_key": "tests_done",
+      "kind": "background",
+      "value": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90",
+      "value_text_en": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90",
+      "status": "answered",
+      "source_turn_ids": [
+        "t18"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t20#0",
+      "fact_key": "history.conditions",
+      "kind": "background",
+      "value": "Yes, I have diabetes and high blood pressure",
+      "value_text_en": "Yes, I have diabetes and high blood pressure",
+      "status": "answered",
+      "source_turn_ids": [
+        "t20"
+      ],
+      "superseded_by": null
+    },
+    {
+      "id": "t22#0",
+      "fact_key": "history.tobacco",
+      "kind": "positive",
+      "value": true,
+      "value_text_en": "yes (Do you smoke or chew tobacco?)",
+      "status": "answered",
+      "source_turn_ids": [
+        "t22"
+      ],
+      "superseded_by": null
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "predoc",
+      "text": "This is to record your symptoms and your health history for the doctor. Please tell me what problem brings you here today.",
+      "question_id": "q01",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "I have chest pain, I feel very unwell, and I am breathless",
+      "question_id": "q01",
+      "prefix_id": null,
+      "text_en": "I have chest pain, I feel very unwell, and I am breathless"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Since when have you had this pain?",
+      "question_id": "q02",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "It started two days ago",
+      "question_id": "q02",
+      "prefix_id": null,
+      "text_en": "It started two days ago"
+    },
+    {
+      "speaker": "predoc",
+      "text": "How bad is the pain, from 0 to 10? 10 is the worst.",
+      "question_id": "q03",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "I would say about 8",
+      "question_id": "q03",
+      "prefix_id": null,
+      "text_en": "I would say about 8"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Does the pain spread to your arm, jaw or back?",
+      "question_id": "q04",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, it goes down my left arm",
+      "question_id": "q04",
+      "prefix_id": null,
+      "text_en": "Yes, it goes down my left arm"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Does the pain get worse when you walk or climb stairs?",
+      "question_id": "q05",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, it gets worse when I climb stairs",
+      "question_id": "q05",
+      "prefix_id": null,
+      "text_en": "Yes, it gets worse when I climb stairs"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Do you sweat when the pain comes?",
+      "question_id": "q06",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, I sweat a lot",
+      "question_id": "q06",
+      "prefix_id": null,
+      "text_en": "Yes, I sweat a lot"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Are you taking any medicines at the moment?",
+      "question_id": "q07",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, I take a tablet for blood pressure every morning",
+      "question_id": "q07",
+      "prefix_id": null,
+      "text_en": "Yes, I take a tablet for blood pressure every morning"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Are you allergic to any medicine?",
+      "question_id": "q08",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "No, I have no allergies",
+      "question_id": "q08",
+      "prefix_id": null,
+      "text_en": "No, I have no allergies"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Have you had any tests for this, like blood tests or an ECG?",
+      "question_id": "q09",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90",
+      "question_id": "q09",
+      "prefix_id": null,
+      "text_en": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Do you have any long-term illness — diabetes, high blood pressure, heart trouble or anything else?",
+      "question_id": "q10",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, I have diabetes and high blood pressure",
+      "question_id": "q10",
+      "prefix_id": null,
+      "text_en": "Yes, I have diabetes and high blood pressure"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Do you smoke or chew tobacco?",
+      "question_id": "q11",
+      "prefix_id": null,
+      "text_en": null
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, I smoked for thirty years",
+      "question_id": "q11",
+      "prefix_id": null,
+      "text_en": "Yes, I smoked for thirty years"
+    },
+    {
+      "speaker": "predoc",
+      "text": "Here is what you told me: Chest pain (2 day), Breathlessness. Please check your answers below and submit.",
+      "question_id": "recap",
+      "prefix_id": null,
+      "text_en": null
+    }
+  ],
+  "pendingQuestionId": null,
+  "pendingAttempts": 0,
+  "inputMode": "voice",
+  "correcting": false,
+  "interviewStartedAt": 1796033330022,
+  "urgentRaised": true,
+  "token": "001",
+  "tokenCaption": "Your token number is 001.",
+  "nextTurnId": 24
+}

@@ -1,0 +1,19 @@
+# Build inputs only — everything below is either regenerated inside the image or irrelevant to it.
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.vercel
+.specify
+.data
+.env
+.env.*
+!.env.example
+**/test-results
+**/playwright-report
+evals
+errorsimage
+*.log
+.DS_Store
