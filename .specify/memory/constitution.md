@@ -20,9 +20,19 @@ PreDoc speaks with the patient in the language they speak, including mixed speec
 
 No audio is recorded or processed until the patient has given consent by voice or by tapping, in their own language, consistent with applicable data-protection law (e.g. India's DPDP Act 2023).
 
+> **Current build (2026-11-29 amendment):** this repository currently has no backend and persists
+> nothing — see "Current Deployment Mode" below. Consent here is a local tap-through confirmation
+> that gates the demo flow, same as before; it is **not** a durable, auditable consent record.
+> Producing a real one requires a real backend, which this project does not currently have.
+
 ### V. Protect the Data
 
 Collect only what the summary needs. Encrypt it, keep it in the patient's home region, and delete all patient data automatically after the agreed retention period (6 months for the POC).
+
+> **Current build (2026-11-29 amendment):** this demo persists nothing beyond the current browser
+> tab (see "Current Deployment Mode" below). There is no server, so there is nothing to encrypt,
+> nothing with a home region, and nothing to delete after a retention period. Encryption, data
+> residency and the 180-day deletion guarantee apply only once a real backend is reintroduced.
 
 ### VI. Every AI Output Can Be Checked
 
@@ -39,6 +49,38 @@ Acceptance criteria become failing tests before the code is written. Starter red
 ### IX. Each Doctor Owns Their Questions
 
 Every doctor has their own login and their own set of questions and red-flag rules, which they set and publish themselves. Nothing reaches patients until that doctor has published it. Engineers provide a starter set but do not decide the clinical content. A safety minimum (medicines, allergies, pregnancy) cannot be removed.
+
+> **Current build (2026-11-29 amendment):** there is no live doctor login or publishing portal
+> right now (see "Current Deployment Mode" below). Each doctor's question set is a static,
+> engineer-maintained JSON file bundled with the app (`apps/patient-web/src/engine/data/`),
+> standing in for what a real doctor would set and publish themselves. The demo-only doctor (Dr.
+> Arjun Shah, an 8-question trimmed set) is explicitly exempt from the safety-minimum requirement
+> above — it is documented in its own data file as non-compliant and demo-only, never a real
+> published set.
+
+## Current Deployment Mode
+
+This repository is currently a **fully static, offline, predetermined-data demo of the
+patient-facing conversational flow only** — no database, no backend process, and no network calls
+at all (added 2026-11-29; see `apps/patient-web/src/engine/` for the client-side port of the
+question planner, offline intent model, doctor voice-match and recap/token logic that used to live
+in a FastAPI + Postgres backend, `services/api/`, now removed). It does **not** provide real
+session persistence across devices, a durable consent audit record, encrypted retention/deletion,
+or doctor-managed content — see the amendments to Articles IV, V and IX above. Reintroducing a
+real backend to restore these guarantees is future work, not represented anywhere in the current
+build.
+
+The demo doctor's question set (`apps/patient-web/src/engine/data/question-set-demo-chest-pain.json`)
+is a flat, unconditional sequence (no symptom-triggered follow-up questions), and FR-008's
+unclear-answer retry was reduced from up to 2 retries to none (mark "unclear" and move on
+immediately) — both changes to keep a live demo always moving forward in a fixed, predictable
+order rather than branching or re-asking a question based on how well free speech parses.
+
+The always-on "tell hospital staff now if you feel very unwell" banner (spec 001's FR-011) was
+removed from every screen at the user's explicit request (2026-11-29) — a genuine reduction in a
+safety instruction, not a cosmetic one, called out here rather than silently dropped. The separate
+conditional red urgent-alert banner, shown only once a red flag actually fires during the
+interview, is unaffected.
 
 ## POC Scope & Non-Goals
 
@@ -58,4 +100,12 @@ Clinical content — the actual questions asked and the actual red-flag rules �
 - Keep it simple: this is a POC. Build only what proves the core loop works.
 - This constitution is non-negotiable within `/speckit-analyze` and `/speckit-plan`: a conflict requires adjusting the spec or plan, not diluting a principle. Changing a principle itself requires an explicit, separate amendment to this file.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-20
+**Version**: 2.0.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-29
+
+### Amendment history
+
+- **2026-11-29 (2.0.0, MAJOR — backward-incompatible redefinition of principles IV, V and IX):**
+  the database and backend were removed entirely in favor of a fully static, predetermined-data
+  client-side demo. Articles IV, V and IX now explicitly describe simulated, not real, guarantees
+  for this build (see the inline amendment notes under each, and the new "Current Deployment Mode"
+  section). No principle's text was silently diluted — each change is called out in place.

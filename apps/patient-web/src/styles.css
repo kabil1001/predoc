@@ -1,67 +1,289 @@
+/* PreDoc patient app — design tokens and components.
+   ----------------------------------------------------------------------------------------------
+   The look is meant to read as clinical and calm rather than as a consumer app: one brand colour
+   used sparingly, flat fills, neutral elevation, and a single consistent radius/spacing scale.
+   Earlier versions leaned on gradient-filled buttons and a saturated green glow under every raised
+   surface, which made a hospital intake form look like a game; both are gone.
+
+   Rules of thumb when adding to this file:
+   - One accent. Teal is identity and the primary action. Never introduce a second brand hue.
+   - Fills are flat. No gradients on buttons or surfaces.
+   - Elevation is neutral and low-opacity; it separates layers, it does not decorate.
+   - Equal-weight choices look equal. A Yes/No pair in a medical questionnaire must not style one
+     option as primary and the other as secondary — that biases the answer.
+   - Hit targets stay large (>=56px) and type stays big: patients may be elderly, unwell, or
+     reading a script they are not fluent in. */
+
 :root {
-  --brand: #0f6e5c;
-  --brand-soft: #e3f2ee;
-  --yes: #1d8a3a;
-  --no: #6b7280;
-  --warn-bg: #fff4e5;
-  --warn-fg: #8a4b00;
-  --text: #111827;
-  --muted: #4b5563;
-  --bg: #ffffff;
-  --card: #f6f7f9;
-  --radius: 18px;
-  font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu",
-    "Noto Sans Gujarati", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gurmukhi", "Noto Sans Oriya",
-    system-ui, sans-serif;
+  /* Brand — a single teal ramp. */
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --brand-light: #14a090;
+  --brand-soft: #ecfdf8;
+  --brand-soft-border: #cbefe7;
+
+  /* Semantic. `--yes` is an emerald close enough to the brand teal to sit beside it without
+     clashing; `--no` is a true neutral. Both are deep and solid so the pair reads as equal. */
+  --yes: #047857;
+  --no: #475569;
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.12);
+  --warn-bg: #fff7ed;
+  --warn-fg: #9a3412;
+
+  /* Neutrals — slate ramp. */
+  --text: #0f172a;
+  --muted: #64748b;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card-border: #e2e8f0;
+  --card-border-strong: #cbd5e1;
+
+  /* Radius scale. --radius is kept as the "default" alias used across components. */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --radius: var(--r-lg);
+
+  /* Elevation — neutral, never tinted. */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1), 0 4px 8px rgba(15, 23, 42, 0.04);
+  --shadow-brand: var(--shadow-md);
+
+  /* One focus ring everywhere, so keyboard focus is never ambiguous. */
+  --ring: 0 0 0 3px rgba(17, 132, 122, 0.3);
+  --ring-on-fill: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 0 6px rgba(17, 132, 122, 0.45);
+
+  font-family: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Gujarati", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gurmukhi",
+    "Noto Sans Oriya", system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv05", "cv11", "ss01";
 }
+
 @media (prefers-color-scheme: dark) {
-  :root { --text: #f3f4f6; --muted: #cbd5e1; --bg: #0b1210; --card: #16201d; --brand-soft: #12312a; --warn-bg: #3a2a10; --warn-fg: #ffd59a; }
+  :root {
+    --brand: #2dd4bf;
+    --brand-dark: #0d9488;
+    --brand-light: #5eead4;
+    --brand-soft: #0d2b2a;
+    --brand-soft-border: #134e4a;
+    --yes: #059669;
+    --no: #475569;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.16);
+    --warn-bg: #2d1c0b;
+    --warn-fg: #fdba74;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --bg: #0b1120;
+    --card: #151d2e;
+    --card-border: #243049;
+    --card-border-strong: #33415c;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+    --ring: 0 0 0 3px rgba(45, 212, 191, 0.35);
+    --ring-on-fill: 0 0 0 3px rgba(11, 17, 32, 0.9), 0 0 0 6px rgba(45, 212, 191, 0.5);
+  }
 }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
-.screen { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ---- layout ------------------------------------------------------------------------------- */
+
+.screen { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 20px; }
 .loading { justify-content: center; }
-.safety-banner { background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 10px 12px; font-size: 0.95rem; line-height: 1.35; }
-.caption-row { display: flex; gap: 8px; align-items: flex-start; }
-.caption { flex: 1; font-size: 1.35rem; line-height: 1.45; margin: 0; font-weight: 600; }
-.replay { border: 0; background: var(--brand-soft); border-radius: 50%; width: 48px; height: 48px; font-size: 1.3rem; flex: none; }
-.controls { display: flex; flex-direction: column; gap: 12px; }
-.hospital-name { font-size: 1.1rem; color: var(--muted); margin: 0; }
-.hint { color: var(--muted); margin: 0; }
-.big-button { min-width: 0; overflow-wrap: anywhere; hyphens: auto; min-height: 64px; border-radius: var(--radius); border: 2px solid transparent; font-size: 1.25rem; font-weight: 600; padding: 12px 16px; background: var(--card); color: var(--text); cursor: pointer; font-family: inherit; }
-.big-button:disabled { opacity: 0.45; }
-.tone-yes { background: var(--yes); color: #fff; }
-.tone-no { background: var(--no); color: #fff; }
-.tone-primary { background: var(--brand); color: #fff; }
+/* The controls take the leftover height; the round capture control then centres itself in
+   whatever space is left between the question and the bottom nav via its own auto block margins,
+   so the nav stays pinned low instead of floating with a dead band beneath it. Stacks that fill
+   the page on their own (lists, forms) are unaffected, since only .mic/.capture-box opt in. */
+.controls { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+.caption-row { display: flex; gap: 12px; align-items: flex-start; }
+.caption { font-size: 1.3rem; line-height: 1.4; margin: 0; font-weight: 650; letter-spacing: -0.015em; text-wrap: pretty; }
+.caption-row > .caption { flex: 1; }
+.hospital-name { font-size: 1.05rem; color: var(--muted); margin: 0; font-weight: 500; }
+.hint { color: var(--muted); margin: 0; line-height: 1.5; }
+.icon-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.error { color: var(--danger); margin: 0; font-weight: 600; }
+
+/* ---- listen button ------------------------------------------------------------------------ */
+
+.replay { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--card-border); background: var(--card); color: var(--brand); border-radius: var(--r-pill); height: 44px; padding: 0 16px; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.01em; font-family: inherit; flex: none; white-space: nowrap; box-shadow: var(--shadow-xs); cursor: pointer; transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease; }
+.replay:hover { background: var(--brand-soft); border-color: var(--brand-soft-border); }
+.replay:active { transform: scale(0.97); }
+.replay:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* ---- buttons ------------------------------------------------------------------------------ */
+
+.big-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; hyphens: auto; min-height: 60px; border-radius: var(--r-md); border: 1px solid var(--card-border); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; padding: 14px 18px; background: var(--card); color: var(--text); cursor: pointer; font-family: inherit; box-shadow: var(--shadow-xs); transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease; }
+.big-button > svg { flex: none; }
+.big-button:hover:not(:disabled) { border-color: var(--card-border-strong); box-shadow: var(--shadow-sm); }
+.big-button:active:not(:disabled) { transform: scale(0.985); }
+.big-button:focus-visible { outline: none; box-shadow: var(--ring); }
+.big-button:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+
+/* Filled tones: flat, no gradients. Yes and No are deliberately the same weight. */
+.tone-yes { background: var(--yes); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
+.tone-no { background: var(--no); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
+.tone-primary { background: var(--brand); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
+.tone-yes:hover:not(:disabled), .tone-no:hover:not(:disabled), .tone-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--shadow-md); }
+.tone-primary:focus-visible, .tone-yes:focus-visible, .tone-no:focus-visible { box-shadow: var(--ring-on-fill); }
+@media (prefers-color-scheme: dark) {
+  .tone-primary { color: #04231f; }
+}
+
 .yes-no { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.yes-no .big-button { min-height: 96px; font-size: 1.5rem; }
+.yes-no.single { grid-template-columns: 1fr; }
+.yes-no .big-button { min-height: 88px; font-size: 1.35rem; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+.link-button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; font-size: 0.98rem; font-weight: 550; padding: 12px; font-family: inherit; cursor: pointer; border-radius: var(--r-sm); transition: color 120ms ease; }
+.link-button:hover { color: var(--brand); }
+.link-button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* ---- form fields -------------------------------------------------------------------------- */
+
+.search, .field { width: 100%; min-height: 56px; border-radius: var(--r-md); border: 1px solid var(--card-border); padding: 0 16px; font-size: 1.1rem; background: var(--card); color: var(--text); font-family: inherit; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.search::placeholder, .field::placeholder { color: var(--muted); }
+.search:focus, .field:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+.search.attention { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.age-row { display: flex; gap: 10px; align-items: stretch; }
+.age-row .field { flex: 2; min-width: 0; }
+.age-row .age-unit-btn { flex: 1; min-height: 56px; min-width: 0; padding: 0 8px; font-size: 0.98rem; }
+
+/* ---- language tiles ----------------------------------------------------------------------- */
+
 .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.lang-tile { display: flex; border-radius: var(--radius); background: var(--card); overflow: hidden; border: 2px solid transparent; }
-.lang-tile.highlighted { border-color: var(--brand); }
-.lang-name { flex: 1; min-height: 64px; border: 0; background: none; font-size: 1.3rem; font-weight: 600; color: var(--text); font-family: inherit; }
-.lang-say { border: 0; background: var(--brand-soft); width: 48px; font-size: 1.1rem; }
-.mic { align-self: center; width: min(62vw, 240px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 3rem; transition: box-shadow 80ms linear; font-family: inherit; }
-.mic.recording { animation: pulse 1s ease-in-out infinite; }
-.mic-label { font-size: 1rem; font-weight: 600; }
-@keyframes pulse { 50% { transform: scale(1.04); } }
-.search, .field { width: 100%; min-height: 56px; border-radius: 14px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.15rem; background: var(--bg); color: var(--text); font-family: inherit; }
-.search.attention { border-color: #e11d48; box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15); }
+.lang-tile { display: flex; border-radius: var(--r-md); background: var(--card); overflow: hidden; border: 1px solid var(--card-border); box-shadow: var(--shadow-xs); transition: box-shadow 150ms ease, border-color 150ms ease; }
+.lang-tile:hover { box-shadow: var(--shadow-sm); border-color: var(--card-border-strong); }
+.lang-tile.highlighted { border-color: var(--brand); box-shadow: var(--shadow-sm); }
+.lang-name { flex: 1; min-height: 64px; border: 0; background: none; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); font-family: inherit; cursor: pointer; }
+.lang-name:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-sm); }
+.lang-say { display: flex; align-items: center; justify-content: center; border: 0; border-left: 1px solid var(--card-border); background: var(--brand-soft); width: 52px; color: var(--brand); cursor: pointer; transition: background 120ms ease, color 120ms ease; }
+.lang-say:hover { background: var(--brand); color: #fff; }
+
+/* ---- microphone --------------------------------------------------------------------------- */
+
+/* Flat brand fill with a soft halo ring rather than a heavy coloured drop shadow. */
+.mic { position: relative; align-self: center; margin-block: auto; width: min(58vw, 216px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 0 10px var(--brand-soft), var(--shadow-md); cursor: pointer; transition: box-shadow 180ms ease, transform 120ms ease, background 150ms ease; font-family: inherit; }
+.mic:hover:not(:disabled) { background: var(--brand-dark); box-shadow: 0 0 0 14px var(--brand-soft), var(--shadow-lg); }
+.mic:active:not(:disabled) { transform: scale(0.97); }
+.mic:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--card), 0 0 0 8px var(--brand), var(--shadow-md); }
+.mic:disabled { opacity: 0.45; cursor: default; }
+.mic.recording { animation: pulse 1.6s ease-in-out infinite; }
+.mic-label { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; }
+@media (prefers-color-scheme: dark) { .mic, .mic:hover:not(:disabled) { color: #04231f; } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 20px var(--brand-soft), var(--shadow-md); } }
+
+/* ---- doctor list -------------------------------------------------------------------------- */
+
 .doctor-list, .voice-hits { display: flex; flex-direction: column; gap: 8px; }
-.doctor-row { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 0; background: var(--card); color: var(--text); font-size: 1.1rem; font-family: inherit; }
-.doctor-row span { color: var(--muted); font-size: 0.95rem; }
-.link-button { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 1rem; padding: 12px; font-family: inherit; }
-.dead-end-icon { font-size: 5rem; text-align: center; padding: 24px 0; }
-.urgent-banner { background: #b91c1c; color: #fff; border-radius: 12px; padding: 14px; font-size: 1.15rem; font-weight: 700; }
-.progress { height: 6px; background: var(--card); border-radius: 3px; overflow: hidden; }
-.progress > div { height: 100%; background: var(--brand); transition: width 400ms ease; }
-.caption-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; color: var(--muted); }
-.caption-log .log-patient { align-self: flex-end; background: var(--brand-soft); color: var(--text); padding: 6px 10px; border-radius: 12px; }
-.error { color: #b91c1c; margin: 0; }
-.token-screen { align-items: center; text-align: center; }
-.token-label { font-size: 1.3rem; margin: 24px 0 0; color: var(--muted); }
-.token { font-size: clamp(6rem, 38vw, 11rem); font-weight: 800; line-height: 1; margin: 8px 0; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
+.doctor-choose { display: flex; flex-direction: column; gap: 10px; }
+.doctor-choose-label { margin: 0; color: var(--muted); font-size: 0.82rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; }
+.doctor-row { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 16px; border-radius: var(--r-md); border: 1px solid var(--card-border); background: var(--card); color: var(--text); font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; font-family: inherit; cursor: pointer; box-shadow: var(--shadow-xs); transition: box-shadow 150ms ease, border-color 150ms ease; }
+.doctor-row:hover { box-shadow: var(--shadow-sm); border-color: var(--brand); }
+.doctor-row:focus-visible { outline: none; box-shadow: var(--ring); }
+.doctor-row span { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+
+/* ---- progress ----------------------------------------------------------------------------- */
+
+.progress { height: 5px; background: var(--card-border); border-radius: var(--r-pill); overflow: hidden; }
+.progress > div { height: 100%; background: var(--brand); border-radius: inherit; transition: width 400ms ease; }
+
+/* ---- dead end / token --------------------------------------------------------------------- */
+
+.dead-end-icon { display: flex; align-items: center; justify-content: center; color: var(--brand); padding: 32px 0; }
+.dead-end-icon svg { width: 72px; height: 72px; }
+.token-screen { align-items: center; text-align: center; justify-content: center; gap: 12px; }
+.token-label { font-size: 1.05rem; margin: 0; color: var(--muted); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+/* The token is the one thing a patient must carry away, so it gets its own card and all the
+   weight on the page. */
+.token { font-size: clamp(5.5rem, 34vw, 10rem); font-weight: 800; line-height: 1; margin: 12px 0 0; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--brand); }
+
+/* ---- voice preview ------------------------------------------------------------------------ */
+
+.voice-preview { position: relative; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-sm); }
+.voice-preview-label { margin: 0; font-size: 0.72rem; color: var(--brand); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.voice-preview-text { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
+/* Speech-bubble tail, pointing up toward the mic that was just tapped. */
+.voice-preview::before { content: ""; position: absolute; top: -7px; left: 28px; width: 14px; height: 14px; background: var(--card); border-left: 1px solid var(--card-border); border-top: 1px solid var(--card-border); transform: rotate(45deg); border-radius: 3px 0 0 0; }
+
+/* "Speaking" state (Screen.tsx): a soft ring on the listen button while a question is read aloud,
+   distinct from the mic's own "recording" animation. */
+.caption-row.speaking .replay { animation: speaking-pulse 1.4s ease-in-out infinite; border-color: var(--brand-soft-border); }
+@keyframes speaking-pulse { 50% { box-shadow: 0 0 0 6px var(--brand-soft); } }
+
+/* ---- language switcher -------------------------------------------------------------------- */
+
+.lang-switcher { position: relative; align-self: flex-end; }
+.lang-switcher-toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--card-border); background: var(--card); color: var(--muted); border-radius: var(--r-pill); padding: 7px 14px; font-size: 0.85rem; font-weight: 600; font-family: inherit; cursor: pointer; box-shadow: var(--shadow-xs); transition: color 150ms ease, border-color 150ms ease; }
+.lang-switcher-toggle:hover { color: var(--brand); border-color: var(--brand-soft-border); }
+.lang-switcher-toggle:focus-visible { outline: none; box-shadow: var(--ring); }
+.lang-switcher-menu { position: absolute; right: 0; z-index: 20; margin-top: 6px; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-md); padding: 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(80vw, 320px); box-shadow: var(--shadow-lg); }
+.lang-switcher-menu button { border: 0; background: none; text-align: left; padding: 10px 12px; border-radius: var(--r-sm); font-size: 0.95rem; font-family: inherit; color: var(--text); cursor: pointer; transition: background 120ms ease; }
+.lang-switcher-menu button:hover { background: var(--bg); }
+.lang-switcher-menu button.current { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+
+/* ---- question back/forward review --------------------------------------------------------- */
+
+.qa-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.qa-nav-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--card-border); color: var(--brand); font-family: inherit; box-shadow: var(--shadow-xs); cursor: pointer; transition: border-color 150ms ease, box-shadow 150ms ease, transform 80ms ease; }
+.qa-nav-arrow:hover:not(:disabled) { border-color: var(--brand); box-shadow: var(--shadow-sm); }
+.qa-nav-arrow:active:not(:disabled) { transform: scale(0.92); }
+.qa-nav-arrow:focus-visible { outline: none; box-shadow: var(--ring); }
+.qa-nav-arrow:disabled { opacity: 0.3; cursor: default; }
+.qa-nav-step { color: var(--muted); font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.qa-review { display: flex; flex-direction: column; gap: 8px; }
+.qa-review-note { color: var(--muted); font-size: 0.82rem; margin: 0; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 650; }
+.qa-review-answer { background: var(--brand-soft); border: 1px solid var(--brand-soft-border); border-radius: var(--r-md); padding: 16px; font-size: 1.1rem; font-weight: 600; line-height: 1.45; }
+
+/* ---- answer review list (the submit screen) ----------------------------------------------- */
+
+/* Deliberately not an inner scroll box: nesting a scroll area inside a scrolling page hides how
+   much is left to check, and the whole point of this screen is that the patient reads all of it. */
+.summary-list { display: flex; flex-direction: column; gap: 8px; }
+.summary-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-md); padding: 14px 16px; box-shadow: var(--shadow-xs); }
+.summary-item .q { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.4; font-weight: 500; }
+.summary-item .a { margin: 6px 0 0; font-size: 1.05rem; font-weight: 650; line-height: 1.4; }
+
+/* ---- scripted demo capture control (demo-web only) ---------------------------------------- */
+
+.capture-box { position: relative; align-self: center; margin-block: auto; width: min(58vw, 216px); aspect-ratio: 1; border-radius: 50%; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; box-shadow: 0 0 0 10px var(--brand-soft), var(--shadow-md); }
+.capture-box p { margin: 0; font-weight: 650; font-size: 1.02rem; }
+@media (prefers-color-scheme: dark) { .capture-box { color: #04231f; } }
+.demo-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--brand); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid var(--brand-soft-border); z-index: 1; }
+.capture-done { position: relative; margin-block: 0; background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: var(--r-md); aspect-ratio: auto; width: 100%; padding: 18px; box-shadow: var(--shadow-sm); }
+.capture-done::before { content: ""; position: absolute; top: -7px; left: 28px; width: 14px; height: 14px; background: var(--card); border-left: 1px solid var(--card-border); border-top: 1px solid var(--card-border); transform: rotate(45deg); border-radius: 3px 0 0 0; }
+.capture-done .voice-preview-text { font-size: 1.15rem; }
+.capture-dots { display: flex; gap: 6px; }
+.capture-dots i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; display: block; animation: capture-bounce 1s ease-in-out infinite; }
+.capture-dots i:nth-child(2) { animation-delay: 0.15s; }
+.capture-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes capture-bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+.capture-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.35); border-top-color: currentColor; animation: capture-spin 0.8s linear infinite; }
+@keyframes capture-spin { to { transform: rotate(360deg); } }
+
+/* ---- motion ------------------------------------------------------------------------------- */
+
+/* The pulsing mic, bouncing dots and spinner are decorative; none of them carries information
+   that is not also in the text beside them, so they stop entirely when motion is unwelcome. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

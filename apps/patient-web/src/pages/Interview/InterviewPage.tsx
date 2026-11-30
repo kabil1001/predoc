@@ -1,16 +1,22 @@
-// The voice interview (FR-001–FR-018): PreDoc speaks one question at a time with a caption; the
-// patient taps the big mic and answers. Tap options appear only when needed. A red banner stays
-// on screen once an urgent alert is raised (FLG-FR-009).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CaptionLog, type LogLine } from "../../components/CaptionLog";
+// The voice interview (FR-001–FR-018): one question per screen. A spoken answer is transcribed
+// and shown for confirmation before anything is saved (Confirm commits it; Retry discards the
+// clip and nothing happened). Patients can step Back through already-answered questions to
+// review what was captured (read-only — changing an earlier answer still goes through the one
+// correction cycle at Recap) and Forward back to the live question. Tap answers are unambiguous
+// and commit immediately, same as before.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MicButton } from "../../components/MicButton";
-import { SafetyBanner } from "../../components/SafetyBanner";
+import { ScriptedCaptureBox } from "../../components/ScriptedCaptureBox";
+import { Screen, type Voice } from "../../components/Screen";
 import { TapOptions } from "../../components/TapOptions";
-import type { Voice } from "../../components/Screen";
+import { VoicePreviewCard } from "../../components/VoicePreview";
+import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
 import { ApiError, api, type InterviewOut, type PromptOut, type SessionRef } from "../../services/apiClient";
-import { speak, stopSpeaking } from "../../services/audio";
-import { micUsable } from "../../services/capabilities";
 import { t } from "../../services/prompts";
+import { micUsable } from "../../services/capabilities";
+import { buildHistoryFromTranscript, type QA } from "../../services/transcript";
+import { useScriptedDemo } from "../../services/ScriptedDemoContext";
+import { useVoiceAnswer } from "../../services/useVoiceAnswer";
 
 export function InterviewPage(props: {
   voice: Voice;
@@ -22,12 +28,42 @@ export function InterviewPage(props: {
   const { voice, session, onStatus, onRefresh } = props;
   const lang = voice.lang;
   const [prompt, setPrompt] = useState<PromptOut | null>(props.initial.prompt ?? null);
-  const [urgent, setUrgent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const [log, setLog] = useState<LogLine[]>([]);
+  const [history, setHistory] = useState<QA[]>([]);
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(props.initial.elapsed_seconds ?? 0);
   const limit = props.initial.time_limit_seconds ?? 480;
+  const scripted = useScriptedDemo();
+
+  const va = useVoiceAnswer<InterviewOut>({
+    session,
+    stepKey: prompt?.question_id ?? null,
+    lang,
+    commit: (clip) => api.sendVoice(session, clip, prompt?.question_id),
+  });
+
+  // Defensive safety net (not the known fix for any one root cause, but structurally rules out
+  // the whole class of bug): tag which question a capture was started for, at the exact moment
+  // the button is pressed — that's always correct in that instant. If the prompt has since moved
+  // on to a different question by the time a capture is sitting there waiting for Confirm/Retry,
+  // discard it rather than ever show (or let the patient confirm) an answer against the wrong
+  // caption. See the 2026-11-29 plan for why this is additive rather than a single pinpointed fix.
+  const capturedForId = useRef<string | null>(null);
+  const previewIsStale = va.phase !== "idle" && capturedForId.current !== (prompt?.question_id ?? null);
+  useEffect(() => {
+    if (previewIsStale) {
+      console.warn("InterviewPage: discarding a captured answer that no longer matches the current question");
+      va.retry();
+    }
+  }, [previewIsStale, va]);
+
+  // Seed history from the persisted transcript on mount — a reload mid-interview must not lose
+  // the ability to review what's already been answered (this app's screens always resume from
+  // server state, never from client memory alone).
+  useEffect(() => {
+    void api.transcript(session).then((out) => setHistory(buildHistoryFromTranscript(out.turns)));
+  }, [session]);
 
   // No usable microphone → tap mode for the rest of the session (research.md §8). Once per mount.
   const checkedMic = useRef(false);
@@ -42,17 +78,8 @@ export function InterviewPage(props: {
     })();
   }, [session]);
 
-  useEffect(() => {
-    if (!prompt) return;
-    setLog((l) => (l[l.length - 1]?.text === prompt.caption ? l : [...l, { who: "predoc", text: prompt.caption }]));
-    void speak({ lang, text: prompt.caption, audioBase64: prompt.audio_base64 });
-    return stopSpeaking;
-  }, [prompt, lang]);
-
   const handle = useCallback(
-    (out: InterviewOut, said?: string) => {
-      if (said) setLog((l) => [...l, { who: "patient", text: said }]);
-      if (out.urgent_alert) setUrgent(true);
+    (out: InterviewOut) => {
       if (out.elapsed_seconds !== undefined && out.elapsed_seconds !== null) setElapsed(out.elapsed_seconds);
       if (out.status !== "INTERVIEW") return onStatus(out);
       if (out.prompt) setPrompt(out.prompt);
@@ -60,13 +87,15 @@ export function InterviewPage(props: {
     [onStatus],
   );
 
-  const run = useCallback(
-    async (fn: () => Promise<InterviewOut>, said?: string) => {
+  const submitAndAdvance = useCallback(
+    async (fn: () => Promise<InterviewOut | null>, questionCaption: string, questionId: string, answerText: string) => {
       setBusy(true);
       setError(false);
-      stopSpeaking();
       try {
-        handle(await fn(), said);
+        const out = await fn();
+        if (!out) return;
+        setHistory((h) => [...h, { questionId, caption: questionCaption, answerText }]);
+        handle(out);
       } catch (e) {
         if (e instanceof ApiError && e.status === 409) {
           onRefresh(); // the session moved on (e.g. abandoned): re-route from the server's state
@@ -80,41 +109,111 @@ export function InterviewPage(props: {
     [handle, onRefresh],
   );
 
-  const onClip = useCallback(
-    (clip: Blob) => void run(() => api.sendVoice(session, clip, prompt?.question_id), "🎤"),
-    [run, session, prompt?.question_id],
-  );
   const onTap = (value: string) => {
-    const label = prompt?.tap_options?.find((o) => o.value === value)?.label;
-    void run(() => api.sendTap(session, value, prompt?.question_id), label);
+    if (!prompt) return;
+    const label = prompt.tap_options?.find((o) => o.value === value)?.label ?? value;
+    void submitAndAdvance(() => api.sendTap(session, value, prompt.question_id), prompt.caption, prompt.question_id ?? "", label);
   };
 
-  const progress = useMemo(() => Math.min(1, elapsed / limit), [elapsed, limit]);
+  // Shared by the real voice-preview card and the scripted capture box: both stop at a
+  // "here's what we heard" preview and wait for this explicit tap before anything is committed.
+  const onVoiceConfirm = () => {
+    if (!prompt || !va.preview) return;
+    void submitAndAdvance(() => va.confirm(), prompt.caption, prompt.question_id ?? "", va.preview.text);
+  };
+
+  const onScriptedStart = () => {
+    capturedForId.current = prompt?.question_id ?? null;
+    void va.runScripted();
+  };
+
+  const onClipTagged = (clip: Blob) => {
+    capturedForId.current = prompt?.question_id ?? null;
+    void va.onClip(clip);
+  };
+
+  const goBack = () => setReviewIndex((i) => (i === null ? Math.max(0, history.length - 1) : Math.max(0, i - 1)));
+  const goForward = () => setReviewIndex((i) => (i === null || i >= history.length - 1 ? null : i + 1));
+
+  const reviewing = reviewIndex !== null;
+  const viewed = reviewIndex !== null ? history[reviewIndex] : null;
+
+  // The patient may switch language mid-interview, and an answer given before the switch was
+  // recorded in the old language — showing it under a freshly-translated question would put two
+  // languages on one screen. In the scripted demo the same answer exists in every language, so
+  // look it up again for the language that is on screen now. (`occurrence` because one question
+  // can be answered twice: the guardrail deflection and then the real answer.) The real app has no
+  // such twin to re-render from, so it keeps showing exactly what was said.
+  const occurrence = reviewIndex === null ? 0
+    : history.slice(0, reviewIndex).filter((h) => h.questionId === history[reviewIndex].questionId).length;
+  const reviewAnswer = viewed
+    ? (scripted?.lineAt(viewed.questionId, occurrence, lang) ?? viewed.answerText)
+    : "";
 
   return (
-    <main className="screen">
-      {urgent ? (
-        <div className="urgent-banner" role="alert" data-testid="urgent-banner">
-          🚨 {t(lang, "urgent_alert")}
+    <Screen
+      voice={voice}
+      session={session}
+      promptId={reviewing ? `review-${reviewIndex}` : (prompt?.question_id ?? undefined)}
+      caption={reviewing ? (viewed?.caption ?? "") : (prompt?.caption ?? "…")}
+      audioBase64={reviewing ? null : prompt?.audio_base64}
+      progress={reviewing ? undefined : progressValue(elapsed, limit)}
+    >
+      {error && <p className="error" role="status">{t(lang, "something_wrong")}</p>}
+
+      {reviewing ? (
+        <div className="qa-review" data-testid="qa-review">
+          <p className="qa-review-note">{t(lang, "reviewing_answer")}</p>
+          <p className="qa-review-answer" data-testid="qa-review-answer">{reviewAnswer}</p>
         </div>
+      ) : previewIsStale ? null : va.scripted ? (
+        <ScriptedCaptureBox
+          lang={lang}
+          phase={va.phase}
+          text={va.preview?.text}
+          busy={busy || va.busy}
+          onStart={onScriptedStart}
+          onConfirm={onVoiceConfirm}
+          onRetry={va.retry}
+        />
+      ) : va.preview ? (
+        <VoicePreviewCard lang={lang} text={va.preview.text} busy={busy || va.busy} onConfirm={onVoiceConfirm} onRetry={va.retry} />
       ) : (
-        <SafetyBanner lang={lang} />
+        <>
+          {prompt && <TapOptions prompt={prompt} onTap={onTap} busy={busy} />}
+          <MicButton lang={lang} onClip={onClipTagged} busy={busy || va.busy} />
+        </>
       )}
-      <div className="progress" aria-hidden="true">
-        <div style={{ width: `${progress * 100}%` }} />
-      </div>
-      <div className="caption-row">
-        <p className="caption" data-testid="caption">{prompt?.caption ?? "…"}</p>
-        <button className="replay" aria-label="Play again" onClick={() => prompt && void speak({ lang, text: prompt.caption, audioBase64: prompt.audio_base64 })}>
-          🔊
+
+      <div className="qa-nav">
+        <button
+          className="qa-nav-arrow"
+          disabled={!reviewing && history.length === 0}
+          onClick={goBack}
+          aria-label={t(lang, "nav_back")}
+          data-testid="qa-back"
+        >
+          <ChevronLeftIcon />
+        </button>
+        <span className="qa-nav-step">
+          {reviewing
+            ? `${(reviewIndex ?? 0) + 1} / ${history.length}`
+            : `${prompt?.question_number ?? 1} / ${prompt?.question_total ?? 1}`}
+        </span>
+        <button
+          className="qa-nav-arrow"
+          disabled={!reviewing}
+          onClick={goForward}
+          aria-label={t(lang, "nav_next")}
+          data-testid="qa-forward"
+        >
+          <ChevronRightIcon />
         </button>
       </div>
-      {error && <p className="error" role="status">{t(lang, "something_wrong")}</p>}
-      <div className="controls">
-        {prompt && <TapOptions prompt={prompt} onTap={onTap} busy={busy} />}
-        <MicButton lang={lang} onClip={onClip} busy={busy} />
-      </div>
-      <CaptionLog lines={log} />
-    </main>
+    </Screen>
   );
+}
+
+function progressValue(elapsed: number, limit: number): number {
+  return Math.min(1, elapsed / limit);
 }

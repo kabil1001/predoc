@@ -1,7 +1,10 @@
 // The big round mic (prototype §3): tap to talk; pulses with a live sound-level ring while
 // recording. Only rendered on screens after consent, so no mic permission is requested earlier.
+// Scripted-demo substitution (apps/demo-web only) happens one layer up, in useVoiceAnswer.ts —
+// this component just records and hands back whatever was actually captured.
 import { useRecorder } from "../services/useRecorder";
 import { t } from "../services/prompts";
+import { MicIcon } from "./icons";
 
 export function MicButton({ lang, onClip, busy }: { lang: string; onClip: (clip: Blob) => void; busy?: boolean }) {
   const rec = useRecorder(onClip);
@@ -16,7 +19,7 @@ export function MicButton({ lang, onClip, busy }: { lang: string; onClip: (clip:
       aria-label={t(lang, "tap_and_speak")}
       data-testid="mic"
     >
-      <span aria-hidden="true">🎤</span>
+      <MicIcon size={34} />
       <span className="mic-label">{recording ? t(lang, "listening") : t(lang, "tap_and_speak")}</span>
     </button>
   );

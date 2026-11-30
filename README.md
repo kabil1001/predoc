@@ -1,0 +1,125 @@
+# PreDoc
+
+Voice-first patient intake PWA. This repository is currently a **fully static, offline,
+predetermined-data demo of the patient-facing conversational flow only** — no database, no
+backend process, and no network calls at all. See
+`.specify/memory/constitution.md`'s "Current Deployment Mode" section for what that means and
+what it gives up versus a real deployment, and `specs/00x-*/` for the per-feature specs (some
+requirements there are annotated with a 2026-11-29 amendment note where this build's guarantee is
+reduced from what a real backend would provide).
+
+## Architecture
+
+`apps/patient-web/src/engine/` is a client-side port of what used to be a FastAPI + Postgres
+backend (`services/api/`, now removed): the interview question planner, an offline keyword/intent
+model, doctor voice-match, demographic parsing, and recap/token logic. `apps/patient-web/src/
+services/apiClient.ts` keeps the exact same function names and shapes every page already called —
+it now delegates to that local engine instead of making HTTP requests. Every doctor's question set
+(`apps/patient-web/src/engine/data/question-set-*.json`, plus the demo doctor's set inside
+`engine/data/demo-conversation.json`) and the hospital/doctor roster
+(`engine/data/hospital.json`) are static JSON bundled with the app. Session state (findings, the
+current question, elapsed time, …) lives in memory and is mirrored to `localStorage` so a reload
+in the same browser tab resumes correctly — it does not survive a different device or a cleared
+cache.
+
+## Running it
+
+```bash
+npm install
+npm run dev:demo      # vite dev server on :5175 — the combined demo UI
+```
+
+Open `http://localhost:5175` — a landing page lets you pick **Patient experience**, which runs the
+full language → speaker role → consent → doctor pick → voice/tap interview → recap → token flow,
+entirely client-side. `make demo` does the same thing. `make help` lists the other targets
+(`patient`, `lint`, `typecheck`, …).
+
+### The scripted presenter flow
+
+For a live demo, `apps/demo-web`'s "Patient experience" card wraps the real patient app in a
+`ScriptedDemoProvider` (`apps/patient-web/src/services/ScriptedDemoContext.tsx`): tapping "Press to
+answer" plays a convincing listening/processing animation and then feeds the next predetermined
+line from `apps/patient-web/src/engine/data/demo-conversation.json` straight into the local
+engine — no real
+microphone or speech recognition involved, so the same journey (chest pain radiating to the arm,
+the demo-only Dr. Arjun Shah, patient Suresh Pawar) plays back identically every time, in any of
+the five offered languages (`OFFERED_LANGUAGES` in `services/prompts.ts`: Hindi, English, Tamil,
+Telugu and Kannada — the last three machine-translated and not yet native-reviewed). Running `apps/patient-web` on its own (`npm run dev:patient`,
+`:5173`) is unaffected by any of this — real typed/tapped answers are still understood by the
+ported offline model, just not real transcribed speech (no speech-to-text model exists in this
+static build; that was already the case before the backend was removed — see
+`apps/patient-web/src/engine/fakeSpeech.ts`'s header comment for why).
+
+### Doctor web app
+
+`apps/doctor-web` (`npm run dev:doctor`, `:5174`) now reads completed intakes straight out of the
+same `localStorage` the patient app writes (`apps/doctor-web/src/services/apiClient.ts`), so it
+works in this static build. Open an intake by its token, or pick it from the list.
+
+The summary leads with **"Worth looking at first"** — `src/services/highlights.ts` decides what to
+surface: the red flag the patient raised, a volunteered symptom from the top of the shared symptom
+vocabulary, a severity of 7+/10, a yes to a question whose answer changes management (radiation,
+exertion, sweating), and the standing history/medicines/allergies that change what can safely be
+prescribed. Each row states why it was raised. These are **reading-order rules, not clinical
+inference** — nothing is combined into a score, a suggestion or a likelihood, and the page says so.
+The full findings list, the whole questionnaire and the raw conversation are all one tap away.
+
+Because there is no backend, the doctor view only sees intakes completed **in the same browser
+profile, on the same device, at the same origin**. In `apps/demo-web` both views share an origin so
+a just-submitted intake appears immediately; running `apps/patient-web` (:5173) and
+`apps/doctor-web` (:5174) separately gives each its own storage and the doctor view will look
+empty.
+
+## Developing the engine
+
+`apps/patient-web/src/engine/` is organized to mirror the Python modules it replaces, so a change
+to clinical logic can be traced back to its origin:
+
+| Engine file | Mirrors |
+|---|---|
+| `planner.ts` | the old `app/intake/planner.py` question-sequencing bands |
+| `offlineTurnModel.ts` | the old `app/ai/offline.py` keyword/intent extraction |
+| `numbers.ts`, `parsing.ts` | the old `app/ai/numbers.py`, `app/intake/parsing.py` |
+| `findings.ts` | the old `app/intake/findings.py` merge/supersede logic |
+| `voiceMatch.ts` | a rewrite of `app/doctors/voice_match.py` (plain JS Levenshtein instead of `rapidfuzz`/`indic_transliteration`) |
+| `recap.ts` | the old template-recap fallback in `app/intake/interview.py` |
+| `session.ts` | the old `app/intake/{router,interview_router,interview}.py` session lifecycle |
+
+### The demo conversation is one table
+
+`apps/patient-web/src/engine/data/demo-conversation.json` is the **single source of truth** for the
+scripted journey: one row per turn, holding the question, its answer(s) and every offered
+language's wording side by side. `engine/data/questionSets.ts` derives the demo doctor's question
+set from the `question` half; `apps/demo-web/src/data/demoScript.ts` derives the presenter script
+from the `answers` half. Edit the JSON — never either derivation.
+
+Every question is answered straight, on the first ask. `answers` is still a list because the
+engine and the presenter provider both support a step answered more than once (a re-ask after an
+unparsed or deflected reply), but no row needs one. The old layout split questions and answers
+across two files joined by a bare id string, so a question could never be read beside the answer
+it receives.
+
+Answer wording is load-bearing. Each line must parse under `engine/offlineTurnModel.ts` (yes/no
+tokens, duration unit words, the 0–10 scale) **and** avoid the guardrail cue phrases — a cue hit
+suppresses the finding and re-asks the question, so e.g. a free-text answer containing "serious",
+"गंभीर" or "बीमारी" would silently drop the finding. Every answer carries a `note` saying what it
+has to mean. The all-languages e2e spec enforces it, and asserts outright that no scripted answer
+ever trips the guardrail — a wording regression is otherwise invisible, because the journey still
+completes and still reaches a token.
+
+`npm run typecheck -w @predoc/patient-web` and `npm run lint -w @predoc/patient-web` (or `make
+typecheck` / `make lint` for every app) are the fast feedback loop while changing any of this.
+
+## Tests
+
+- `apps/patient-web/tests/e2e/` — drives `apps/patient-web` directly (tap-mode, free-text voice
+  answers via the ported offline model, consent/decline/dead-end paths).
+- `apps/demo-web/tests/e2e/` — drives the **scripted** "Press to answer" presenter journey
+  (English and Hindi) through `apps/demo-web`, including regression coverage for two real bugs
+  found while building this: the capture control used to auto-commit instead of waiting for an
+  explicit Confirm/Retry tap, and `Demographics.tsx` kept showing a fresh capture button even
+  after a field was already answered — both let a stray extra tap silently consume the *next*
+  line of the fixed script queue and misattribute it to the wrong question.
+
+`make test-e2e` runs both suites (or `npm run test:e2e -w @predoc/patient-web` /
+`-w @predoc/demo-web` individually).

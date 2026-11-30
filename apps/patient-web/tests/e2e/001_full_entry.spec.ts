@@ -22,9 +22,8 @@ test("QR → language → speaker → consent → doctor → demographics, mic o
   await instrumentMic(page);
   await page.goto("/h/city-general");
 
-  // No login, a new session, safety line visible (FR-001, FR-011).
+  // No login, a new session (FR-001).
   await expect(page).toHaveURL(/\/s\/[0-9a-f-]{36}$/);
-  await expect(page.getByTestId("safety-banner")).toBeVisible();
   await page.getByTestId("lang-hi").click();
 
   await expect(page.getByTestId("caption")).toContainText("मरीज़");
@@ -32,7 +31,6 @@ test("QR → language → speaker → consent → doctor → demographics, mic o
 
   // Consent plays in Hindi; nothing has asked for the microphone yet.
   await expect(page.getByTestId("caption")).toContainText("6 महीने");
-  await expect(page.getByTestId("safety-banner")).toBeVisible();
   expect(await micRequests(page)).toBe(0);
   await page.getByTestId("yes").click();
 

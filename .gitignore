@@ -31,3 +31,12 @@ test-results/
 .env*
 !.env.example
 .claude/settings.local.json
+
+# Local-only runtime data (audio blobs, prompt audio cache)
+.data/
+
+# Exported Docker image tarballs (built with `make docker-save`, not committed)
+dist/
+
+# Local debugging screenshots, not project content
+errorsimage/

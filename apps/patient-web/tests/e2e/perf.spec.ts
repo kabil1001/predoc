@@ -48,7 +48,8 @@ test("3G: page ready ≤ 5 s and a full intake ≤ 5 MB", async ({ page, context
     if (await no.isVisible()) await no.click();
     else if (await skip.isVisible()) await skip.click();
     else await page.getByTestId("tap-options").locator("button").first().click();
-    await page.waitForResponse((r) => r.url().endsWith("/turns"));
+    // No backend round trip any more (src/engine/): wait for whichever screen comes next.
+    await expect(page.getByTestId("recap").or(page.getByTestId("tap-options"))).toBeVisible();
   }
   await page.getByTestId("recap-confirm").click();
   await expect(page.getByTestId("token")).toBeVisible();

@@ -4,6 +4,8 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "gen:api-types": "npm run gen -w @predoc/api-types",
-    "dev:patient": "npm run dev -w @predoc/patient-web"
+    "dev:patient": "npm run dev -w @predoc/patient-web",
+    "dev:doctor": "npm run dev -w @predoc/doctor-web",
+    "dev:demo": "npm run dev -w @predoc/demo-web"
   }
 }

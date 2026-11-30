@@ -1,10 +1,14 @@
-// Feature 002 end to end (T056, quickstart A + K): Hinglish interview → recap → correction →
-// confirm → token shown, then still shown after a reload.
+// Feature 002 end to end (T056, quickstart A + K): Hinglish interview → recap → submit → token
+// shown, then still shown after a reload.
+//
+// The recap correction step this used to drive is gone: the "Change something" button was removed
+// from the recap by request, so Submit is the only action there. The engine still implements the
+// correction turn (DemoSession.confirmRecap(false)), it is simply unreachable from the UI.
 import { expect, test } from "@playwright/test";
 import { scriptSpeech, toInterview } from "./helpers";
 
-test("Hinglish interview to token, with a correction at recap", async ({ page }) => {
-  const speech = scriptSpeech(page, "hi");
+test("Hinglish interview to token, submitted from the recap", async ({ page }) => {
+  const speech = await scriptSpeech(page, "hi");
   await toInterview(page, "hi");
   await expect(page.getByTestId("caption")).toHaveText("बताइए, आज आप किस तकलीफ़ के लिए आए हैं?");
 
@@ -24,11 +28,8 @@ test("Hinglish interview to token, with a correction at recap", async ({ page })
   await expect(page.getByTestId("recap")).toBeVisible();
   await expect(page.getByTestId("caption")).toContainText("सीने में दर्द");
 
-  // Correct something (RECAP → INTERVIEW → RECAP).
-  await page.getByTestId("recap-correct").click();
-  await expect(page.getByTestId("caption")).toHaveText("आप क्या बदलना चाहते हैं?");
-  await speech.say("seene mein dard teen din se hai");
-  await expect(page.getByTestId("recap")).toBeVisible();
+  // Submit is the only action on the recap — nothing else to tap.
+  await expect(page.getByTestId("recap").getByRole("button")).toHaveCount(1);
 
   await page.getByTestId("recap-confirm").click();
   await expect(page.getByTestId("token")).toHaveText(/^\d{3}$/);

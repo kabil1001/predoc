@@ -1,0 +1,86 @@
+{
+  "hospital": {
+    "name": "City General Hospital",
+    "public_slug": "city-general",
+    "local_language": "hi",
+    "languages": [
+      "hi",
+      "en",
+      "ta",
+      "te",
+      "kn"
+    ]
+  },
+  "departments": [
+    {
+      "key": "general-medicine",
+      "name": "General Medicine",
+      "starter_set_key": "general-medicine"
+    },
+    {
+      "key": "demo",
+      "name": "General Medicine",
+      "starter_set_key": "demo-chest-pain"
+    }
+  ],
+  "doctors": [
+    {
+      "doctor_code": "DR-0001",
+      "full_name": "Dr. Anita Rao",
+      "department": "general-medicine",
+      "room_no": "12",
+      "published": true
+    },
+    {
+      "doctor_code": "DR-0002",
+      "full_name": "Dr. Rajesh Mehta",
+      "department": "general-medicine",
+      "room_no": "14",
+      "published": true
+    },
+    {
+      "doctor_code": "DR-0007",
+      "full_name": "Dr. Siddarth Menon",
+      "department": "general-medicine",
+      "room_no": "19",
+      "published": true
+    },
+    {
+      "doctor_code": "DR-0003",
+      "full_name": "Dr. Farah Khan",
+      "department": "general-medicine",
+      "room_no": "15",
+      "published": true
+    },
+    {
+      "doctor_code": "DR-0004",
+      "full_name": "Dr. Suresh Iyer",
+      "department": "general-medicine",
+      "room_no": "16",
+      "published": true,
+      "active": false
+    },
+    {
+      "doctor_code": "DR-0005",
+      "full_name": "Dr. Priya Nair",
+      "department": "general-medicine",
+      "room_no": "17",
+      "published": false
+    },
+    {
+      "doctor_code": "DR-0006",
+      "full_name": "Dr. Vikram Singh",
+      "department": "general-medicine",
+      "room_no": "18",
+      "published": true,
+      "visible_in_list": false
+    },
+    {
+      "doctor_code": "DR-DEMO1",
+      "full_name": "Dr. Arjun Shah",
+      "department": "demo",
+      "room_no": "D1",
+      "published": true
+    }
+  ]
+}

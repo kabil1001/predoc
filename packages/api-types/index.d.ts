@@ -236,6 +236,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/p/sessions/{session_id}/turns/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Turn
+         * @description Transcribe a clip without committing anything (confirm-before-commit): the patient sees
+         *     this text and taps Confirm (→ POST .../turns, same clip) or Retry (discards it, nothing
+         *     happened server-side).
+         */
+        post: operations["preview_turn_api_p_sessions__session_id__turns_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/p/sessions/{session_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Transcript
+         * @description The session's own turns so far, patient-safe (just what was said, nothing clinical-coded)
+         *     — backs the interview's back/forward review and the final answers summary. Survives a reload
+         *     (same resume-from-server-state design as everything else in this app).
+         */
+        get: operations["get_transcript_api_p_sessions__session_id__transcript_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/p/sessions/{session_id}/recap/confirm": {
         parameters: {
             query?: never;
@@ -307,6 +351,63 @@ export interface paths {
          * @description Top-3 eligible doctors for a spoken name. The clip is transcribed and not stored.
          */
         post: operations["voice_match_api_p_sessions__session_id__doctors_voice_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/d/hospitals/{slug}/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hospital Doctors
+         * @description Every doctor at the hospital, for the picker (there's no login to derive this from yet).
+         */
+        get: operations["list_hospital_doctors_api_d_hospitals__slug__doctors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/d/doctors/{doctor_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Doctor Sessions
+         * @description Completed intakes for this doctor, newest first.
+         */
+        get: operations["list_doctor_sessions_api_d_doctors__doctor_id__sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/d/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session Detail */
+        get: operations["session_detail_api_d_sessions__session_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -457,6 +558,36 @@ export interface components {
             /** Room No */
             room_no: string | null;
         };
+        /** DoctorSummaryListOut */
+        DoctorSummaryListOut: {
+            /** Doctors */
+            doctors: components["schemas"]["DoctorSummaryOut"][];
+        };
+        /** DoctorSummaryOut */
+        DoctorSummaryOut: {
+            /**
+             * Doctor Id
+             * Format: uuid
+             */
+            doctor_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Department */
+            department: string;
+            /** Doctor Code */
+            doctor_code: string;
+        };
+        /** FindingOut */
+        FindingOut: {
+            /** Fact Key */
+            fact_key: string;
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+            /** Value Text En */
+            value_text_en: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -563,6 +694,71 @@ export interface components {
             /** Audio Base64 */
             audio_base64?: string | null;
         };
+        /** SessionDetailOut */
+        SessionDetailOut: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Patient Name */
+            patient_name: string | null;
+            /** Patient Age */
+            patient_age: number | null;
+            /** Patient Sex */
+            patient_sex: string | null;
+            /** Speaker Role */
+            speaker_role: string | null;
+            /** Caregiver Relation */
+            caregiver_relation: string | null;
+            /** Language */
+            language: string | null;
+            /** Token */
+            token: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Urgent */
+            urgent: boolean;
+            /** Doctor Name */
+            doctor_name: string;
+            /** Department */
+            department: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Turns */
+            turns: components["schemas"]["TurnOut"][];
+        };
+        /** SessionListItem */
+        SessionListItem: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Patient Name */
+            patient_name: string | null;
+            /** Patient Age */
+            patient_age: number | null;
+            /** Patient Sex */
+            patient_sex: string | null;
+            /** Speaker Role */
+            speaker_role: string | null;
+            /** Caregiver Relation */
+            caregiver_relation: string | null;
+            /** Language */
+            language: string | null;
+            /** Token */
+            token: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Urgent */
+            urgent: boolean;
+        };
+        /** SessionListOut */
+        SessionListOut: {
+            /** Sessions */
+            sessions: components["schemas"]["SessionListItem"][];
+        };
         /** SessionOut */
         SessionOut: {
             /** Status */
@@ -612,6 +808,45 @@ export interface components {
             value: string;
             /** Label */
             label: string;
+        };
+        /** TranscriptOut */
+        TranscriptOut: {
+            /** Turns */
+            turns: components["schemas"]["TranscriptTurnOut"][];
+        };
+        /** TranscriptTurnOut */
+        TranscriptTurnOut: {
+            /**
+             * Speaker
+             * @enum {string}
+             */
+            speaker: "patient" | "predoc";
+            /** Text */
+            text: string;
+            /** Question Id */
+            question_id: string | null;
+        };
+        /** TurnOut */
+        TurnOut: {
+            /** Seq */
+            seq: number;
+            /** Speaker */
+            speaker: string;
+            /** Text En */
+            text_en: string;
+            /** Language */
+            language: string;
+            /** Low Fidelity */
+            low_fidelity: boolean;
+        };
+        /** TurnPreviewOut */
+        TurnPreviewOut: {
+            /** Text */
+            text: string;
+            /** Confidence */
+            confidence: number;
+            /** Low Confidence */
+            low_confidence: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1026,6 +1261,72 @@ export interface operations {
             };
         };
     };
+    preview_turn_api_p_sessions__session_id__turns_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transcript_api_p_sessions__session_id__transcript_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session-Token"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     confirm_recap_api_p_sessions__session_id__recap_confirm_post: {
         parameters: {
             query?: never;
@@ -1159,6 +1460,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceMatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hospital_doctors_api_d_hospitals__slug__doctors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorSummaryListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_doctor_sessions_api_d_doctors__doctor_id__sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_detail_api_d_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetailOut"];
                 };
             };
             /** @description Validation Error */

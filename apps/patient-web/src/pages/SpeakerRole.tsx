@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BigButton } from "../components/BigButton";
 import { Screen, type Voice } from "../components/Screen";
+import { FamilyIcon, PersonIcon } from "../components/icons";
 import { api, type Relation, type SessionRef, type SpeakerOut } from "../services/apiClient";
 import { t } from "../services/prompts";
 
@@ -15,7 +16,7 @@ export function SpeakerRole({ voice, session, onDone }: { voice: Voice; session:
 
   if (askRelation) {
     return (
-      <Screen voice={voice} promptId="relation_question" caption={t(lang, "relation_question")}>
+      <Screen voice={voice} session={session} promptId="relation_question" caption={t(lang, "relation_question")}>
         <div className="grid-2">
           {RELATIONS.map((r) => (
             <BigButton key={r} onClick={() => void send({ role: "caregiver", relation: r })} data-testid={`relation-${r}`}>
@@ -27,12 +28,12 @@ export function SpeakerRole({ voice, session, onDone }: { voice: Voice; session:
     );
   }
   return (
-    <Screen voice={voice} promptId="speaker_question" caption={t(lang, "speaker_question")}>
+    <Screen voice={voice} session={session} promptId="speaker_question" caption={t(lang, "speaker_question")}>
       <BigButton tone="primary" onClick={() => void send({ role: "patient" })} data-testid="speaker-myself">
-        🙋 {t(lang, "speaker_myself")}
+        <PersonIcon /> {t(lang, "speaker_myself")}
       </BigButton>
       <BigButton tone="primary" onClick={() => setAskRelation(true)} data-testid="speaker-other">
-        👪 {t(lang, "speaker_other")}
+        <FamilyIcon /> {t(lang, "speaker_other")}
       </BigButton>
       <button className="link-button" onClick={() => void send({ role: "patient", no_caregiver: true })} data-testid="no-caregiver">
         {t(lang, "no_one_can_answer")}

@@ -23,7 +23,8 @@ test("no microphone: tap mode end to end", async ({ page }) => {
     if (await no.isVisible()) await no.click();
     else if (await skip.isVisible()) await skip.click();
     else await opts.first().click();
-    await page.waitForResponse((r) => r.url().endsWith("/turns"));
+    // No backend round trip any more (src/engine/): wait for whichever screen comes next.
+    await expect(page.getByTestId("recap").or(page.getByTestId("tap-options"))).toBeVisible();
   }
   await expect(page.getByTestId("recap")).toBeVisible();
   await expect(page.getByTestId("caption")).toContainText("Fever");

@@ -1,0 +1,53 @@
+# PreDoc CI: this is now a static, offline, predetermined-data demo with no backend/database (see
+# the constitution's "Current Deployment Mode") — lint, typecheck and e2e the frontend apps only.
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  patient-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx tsc -b --noEmit
+        working-directory: apps/patient-web
+      - run: npx eslint src tests
+        working-directory: apps/patient-web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/patient-web
+      - run: npx playwright test
+        working-directory: apps/patient-web
+
+  # No e2e: doctor-web still expects the removed FastAPI backend (see README). Lint and
+  # typecheck still run, so it cannot rot silently while `make lint`/`make typecheck` check it.
+  doctor-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx tsc -b --noEmit
+        working-directory: apps/doctor-web
+      - run: npx eslint src
+        working-directory: apps/doctor-web
+
+  demo-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx tsc -b --noEmit
+        working-directory: apps/demo-web
+      - run: npx eslint src tests
+        working-directory: apps/demo-web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/demo-web
+      - run: npx playwright test
+        working-directory: apps/demo-web

@@ -1,0 +1,426 @@
+{
+  "_meta": {
+    "key": "demo-chest-pain",
+    "version": 2,
+    "offered_languages": [
+      "en",
+      "hi",
+      "ta",
+      "te",
+      "kn"
+    ],
+    "needs_review_languages": [
+      "ta",
+      "te",
+      "kn"
+    ],
+    "source": "THE single source of truth for the scripted live-demo conversation: each turn holds the question, its answer(s) and every offered language's wording in one row. Replaces the old split between question-set-demo-chest-pain.json (questions, 11 languages) and apps/demo-web/src/data/demoScript.ts (answers, 5 languages), which had to be hand-synced through a bare id string and made a question-with-two-answers (q02) impossible to see. Demo-only: a flat, unconditional 14-question set used solely by the seeded demo doctor \"Dr. Arjun Shah\" for patient Suresh Pawar (58, male). NOT a real doctor's compliant question set - it skips pregnancy screening, which FR-006 requires of a real published set. The general-medicine set and every other doctor are untouched. Answer wording is load-bearing: each line is chosen to parse under engine/offlineTurnModel.ts (yes/no tokens, duration units, the 0-10 scale) and to avoid the guardrail cue phrases - see each answer's `note`. Every question is answered straight, on the first ask: no answer may hit a DIAGNOSIS/MEDICINE/CORRECTION cue, because a cue hit suppresses the finding and re-asks the question. `answers` stays a list because the engine and ScriptedDemoProvider both support a step with several lines; no row needs one today."
+  },
+  "history_relevance": {},
+  "turns": [
+    {
+      "id": "doctor",
+      "scripted_only": true,
+      "note": "Doctor pick screen: spoken name, fuzzy-matched by engine/voiceMatch.ts.",
+      "answers": [
+        {
+          "note": "Matches Dr. Arjun Shah.",
+          "text_en": "Shah",
+          "text": {
+            "en": "Shah",
+            "hi": "शाह",
+            "ta": "ஷாஹ்",
+            "te": "షాహ్",
+            "kn": "ಷಾಹ್"
+          }
+        }
+      ]
+    },
+    {
+      "id": "demographics.name",
+      "scripted_only": true,
+      "note": "Demographics: name. parseName() strips the carrier phrase in each language.",
+      "answers": [
+        {
+          "note": "Carrier phrase is stripped, leaving 'Suresh Pawar'.",
+          "text_en": "My name is Suresh Pawar",
+          "text": {
+            "en": "My name is Suresh Pawar",
+            "hi": "मेरा नाम सुरेश पवार है",
+            "ta": "என் பெயர் சுரேஷ் பவார்",
+            "te": "నా పేరు సురేష్ పవార్",
+            "kn": "ನನ್ನ ಹೆಸರು ಸುರೇಶ್ ಪವಾರ್"
+          }
+        }
+      ]
+    },
+    {
+      "id": "demographics.age",
+      "scripted_only": true,
+      "note": "Demographics: age.",
+      "answers": [
+        {
+          "note": "58 -> adult path (under-18 self-registration is refused).",
+          "text_en": "58",
+          "text": {
+            "en": "58",
+            "hi": "58 साल",
+            "ta": "58 வயது",
+            "te": "58 సంవత్సరాలు",
+            "kn": "58 ವರ್ಷ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "demographics.sex",
+      "scripted_only": true,
+      "note": "Demographics: sex.",
+      "answers": [
+        {
+          "note": "male",
+          "text_en": "male",
+          "text": {
+            "en": "male",
+            "hi": "पुरुष",
+            "ta": "ஆண்",
+            "te": "పురుషుడు",
+            "kn": "ಗಂಡು"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q01",
+      "scripted_only": false,
+      "group": "opening",
+      "fact_key": "chief_complaint",
+      "answer_type": "free_text",
+      "priority": 1,
+      "always_ask": true,
+      "locked": false,
+      "note": "Opens by telling the patient what is being recorded, then asks the chief complaint.",
+      "question": {
+        "en": "This is to record your symptoms and your health history for the doctor. Please tell me what problem brings you here today.",
+        "hi": "यह आपके लक्षण और स्वास्थ्य इतिहास डॉक्टर के लिए दर्ज करने के लिए है। बताइए, आज आप किस तकलीफ़ के लिए आए हैं?",
+        "ta": "இது உங்கள் அறிகுறிகளையும் உடல்நலப் பின்னணியையும் மருத்துவருக்காகப் பதிவு செய்வதற்கு. சொல்லுங்கள், இன்று என்ன பிரச்சனைக்காக வந்தீர்கள்?",
+        "te": "ఇది మీ లక్షణాలను, ఆరోగ్య చరిత్రను డాక్టర్ కోసం నమోదు చేయడానికి. చెప్పండి, ఈ రోజు ఏ సమస్య కోసం వచ్చారు?",
+        "kn": "ಇದು ನಿಮ್ಮ ಲಕ್ಷಣಗಳನ್ನು ಮತ್ತು ಆರೋಗ್ಯ ಇತಿಹಾಸವನ್ನು ವೈದ್ಯರಿಗಾಗಿ ದಾಖಲಿಸಲು. ಹೇಳಿ, ಇಂದು ಯಾವ ತೊಂದರೆಗಾಗಿ ಬಂದಿದ್ದೀರಿ?"
+      },
+      "answers": [
+        {
+          "note": "Chest pain + feeling very unwell + breathless. Contains the fact-keys.json keywords 'chest pain'/'breathless' and the UNWELL cue 'very unwell'.",
+          "text_en": "I have chest pain, I feel very unwell, and I am breathless",
+          "text": {
+            "en": "I have chest pain, I feel very unwell, and I am breathless",
+            "hi": "सीने में दर्द है, बहुत खराब लग रहा है, साँस फूल रही है",
+            "ta": "மார்பு வலி இருக்கிறது, ரொம்ப மோசமாக இருக்கிறது, மூச்சு விட முடியவில்லை",
+            "te": "ఛాతీ నొప్పి ఉంది, చాలా నీరసంగా ఉంది, ఊపిరి ఆడటం లేదు",
+            "kn": "ಎದೆ ನೋವು ಇದೆ, ತುಂಬಾ ಸುಸ್ತಾಗಿದೆ, ಉಸಿರಾಟ ಕಷ್ಟವಾಗಿದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "chest_pain.duration",
+      "answer_type": "duration",
+      "priority": 2,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Since when have you had this pain?",
+        "hi": "यह दर्द कब से है?",
+        "ta": "இந்த வலி எப்போதிலிருந்து இருக்கிறது?",
+        "te": "ఈ నొప్పి ఎప్పటి నుండి ఉంది?",
+        "kn": "ಈ ನೋವು ಯಾವಾಗಿನಿಂದ ಇದೆ?"
+      },
+      "answers": [
+        {
+          "note": "A straight answer: every question in this script is answered on the first ask. Non-en lines use a DIGIT plus the exact UNIT_GROUPS token (நாட்கள்/రోజులు/ದಿನಗಳು) — an inflected form or a spelled-out Tamil/Telugu/Kannada numeral is not in the lexicon and would silently parse as 1 day.",
+          "text_en": "It started two days ago",
+          "text": {
+            "en": "It started two days ago",
+            "hi": "दो दिन पहले शुरू हुआ",
+            "ta": "2 நாட்கள் ஆகிறது",
+            "te": "2 రోజులు అయ్యింది",
+            "kn": "2 ದಿನಗಳು ಆಗಿದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "chest_pain.severity",
+      "answer_type": "scale_0_10",
+      "priority": 3,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "How bad is the pain, from 0 to 10? 10 is the worst.",
+        "hi": "दर्द 0 से 10 में कितना तेज़ है? 10 मतलब सबसे ज़्यादा।",
+        "ta": "வலி 0 முதல் 10-ல் எவ்வளவு அதிகம்? 10 என்றால் மிக அதிகம்.",
+        "te": "నొప్పి 0 నుండి 10 లో ఎంత ఎక్కువగా ఉంది? 10 అంటే చాలా ఎక్కువ.",
+        "kn": "ನೋವು 0 ರಿಂದ 10 ರಲ್ಲಿ ಎಷ್ಟು ಹೆಚ್ಚಿದೆ? 10 ಅಂದರೆ ಅತಿ ಹೆಚ್ಚು."
+      },
+      "answers": [
+        {
+          "note": "Deliberately NOT '8 out of 10' — that yields {8,10} and would depend on Set insertion order.",
+          "text_en": "I would say about 8",
+          "text": {
+            "en": "I would say about 8",
+            "hi": "करीब 8",
+            "ta": "கிட்டத்தட்ட 8",
+            "te": "సుమారు 8",
+            "kn": "ಸುಮಾರು 8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "chest_pain.radiation",
+      "answer_type": "yes_no",
+      "priority": 4,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Does the pain spread to your arm, jaw or back?",
+        "hi": "क्या दर्द हाथ, जबड़े या पीठ की तरफ़ जाता है?",
+        "ta": "வலி கை, தாடை அல்லது முதுகு பக்கம் பரவுகிறதா?",
+        "te": "నొప్పి చేయి, దవడ లేదా వీపు వైపు వెళ్తుందా?",
+        "kn": "ನೋವು ಕೈ, ದವಡೆ ಅಥವಾ ಬೆನ್ನಿನ ಕಡೆಗೆ ಹೋಗುತ್ತದೆಯೇ?"
+      },
+      "answers": [
+        {
+          "note": "Radiation to the left arm — the classic cardiac red flag this demo exists to show.",
+          "text_en": "Yes, it goes down my left arm",
+          "text": {
+            "en": "Yes, it goes down my left arm",
+            "hi": "हाँ, बाएँ हाथ की तरफ़ जाता है",
+            "ta": "ஆம், இடது கைக்கு செல்கிறது",
+            "te": "అవును, ఎడమ చేతికి వెళ్తుంది",
+            "kn": "ಹೌದು, ಎಡ ಕೈಗೆ ಹೋಗುತ್ತದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "chest_pain.exertion",
+      "answer_type": "yes_no",
+      "priority": 5,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Does the pain get worse when you walk or climb stairs?",
+        "hi": "चलने या सीढ़ी चढ़ने पर दर्द बढ़ता है?",
+        "ta": "நடக்கும்போது அல்லது படி ஏறும்போது வலி அதிகமாகிறதா?",
+        "te": "నడిచేటప్పుడు లేదా మెట్లు ఎక్కేటప్పుడు నొప్పి ఎక్కువవుతుందా?",
+        "kn": "ನಡೆಯುವಾಗ ಅಥವಾ ಮೆಟ್ಟಿಲು ಹತ್ತುವಾಗ ನೋವು ಹೆಚ್ಚಾಗುತ್ತದೆಯೇ?"
+      },
+      "answers": [
+        {
+          "note": "Exertional worsening — the strongest single discriminator for cardiac chest pain.",
+          "text_en": "Yes, it gets worse when I climb stairs",
+          "text": {
+            "en": "Yes, it gets worse when I climb stairs",
+            "hi": "हाँ, सीढ़ी चढ़ने पर बढ़ जाता है",
+            "ta": "ஆம், படி ஏறும்போது அதிகமாகிறது",
+            "te": "అవును, మెట్లు ఎక్కేటప్పుడు ఎక్కువవుతుంది",
+            "kn": "ಹೌದು, ಮೆಟ್ಟಿಲು ಹತ್ತುವಾಗ ಹೆಚ್ಚಾಗುತ್ತದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "sweating.present",
+      "answer_type": "yes_no",
+      "priority": 6,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Do you sweat when the pain comes?",
+        "hi": "क्या दर्द के साथ पसीना आता है?",
+        "ta": "வலியுடன் வியர்க்கிறதா?",
+        "te": "నొప్పితో పాటు చెమట పడుతుందా?",
+        "kn": "ನೋವಿನ ಜೊತೆ ಬೆವರು ಬರುತ್ತದೆಯೇ?"
+      },
+      "answers": [
+        {
+          "note": "Diaphoresis with the pain.",
+          "text_en": "Yes, I sweat a lot",
+          "text": {
+            "en": "Yes, I sweat a lot",
+            "hi": "हाँ, बहुत पसीना आता है",
+            "ta": "ஆம், நிறைய வியர்க்கிறது",
+            "te": "అవును, చాలా చెమట పడుతుంది",
+            "kn": "ಹೌದು, ತುಂಬಾ ಬೆವರು ಬರುತ್ತದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "medicines.current",
+      "answer_type": "free_text",
+      "priority": 7,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Are you taking any medicines at the moment?",
+        "hi": "क्या आप अभी कोई दवा ले रहे हैं?",
+        "ta": "நீங்கள் இப்போது ஏதாவது மருந்து சாப்பிடுகிறீர்களா?",
+        "te": "మీరు ఇప్పుడు ఏవైనా మందులు వాడుతున్నారా?",
+        "kn": "ನೀವು ಈಗ ಯಾವುದಾದರೂ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀರಾ?"
+      },
+      "answers": [
+        {
+          "note": "A real answer, not a bare 'No' — free_text with a leading yes stores the whole English line as a background finding, so the clinician sees the BP tablet. Avoids every MEDICINE_CUES phrase ('stop taking', 'दवा बंद', ...).",
+          "text_en": "Yes, I take a tablet for blood pressure every morning",
+          "text": {
+            "en": "Yes, I take a tablet for blood pressure every morning",
+            "hi": "हाँ, ब्लड प्रेशर की गोली रोज़ सुबह लेता हूँ",
+            "ta": "ஆம், ரத்த அழுத்தத்திற்கு தினமும் காலை ஒரு மாத்திரை சாப்பிடுகிறேன்",
+            "te": "అవును, రక్తపోటు కోసం రోజూ ఉదయం ఒక మాత్ర వేసుకుంటాను",
+            "kn": "ಹೌದು, ರಕ್ತದೊತ್ತಡಕ್ಕೆ ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಒಂದು ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "allergy.drug",
+      "answer_type": "free_text",
+      "priority": 8,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Are you allergic to any medicine?",
+        "hi": "क्या किसी दवा से आपको एलर्जी है?",
+        "ta": "ஏதாவது மருந்தால் உங்களுக்கு ஒவ்வாமை இருக்கிறதா?",
+        "te": "ఏదైనా మందు వల్ల మీకు అలర్జీ ఉందా?",
+        "kn": "ಯಾವುದಾದರೂ ಔಷಧಿಯಿಂದ ನಿಮಗೆ ಅಲರ್ಜಿ ಇದೆಯೇ?"
+      },
+      "answers": [
+        {
+          "note": "Leading 'No,' makes this a clean negative finding. The comma matters: an un-separated 'no no' would hit CORRECTION_CUES.",
+          "text_en": "No, I have no allergies",
+          "text": {
+            "en": "No, I have no allergies",
+            "hi": "नहीं, कोई एलर्जी नहीं है",
+            "ta": "இல்லை, ஒவ்வாமை இல்லை",
+            "te": "లేదు, అలర్జీ లేదు",
+            "kn": "ಇಲ್ಲ, ಅಲರ್ಜಿ ಇಲ್ಲ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "scripted_only": false,
+      "group": "safety",
+      "fact_key": "tests_done",
+      "answer_type": "free_text",
+      "priority": 9,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Have you had any tests for this, like blood tests or an ECG?",
+        "hi": "क्या आपने इसके लिए कोई जांच करवाई है, जैसे खून की जांच या ईसीजी?",
+        "ta": "இதற்காக நீங்கள் ஏதேனும் பரிசோதனைகள் செய்துள்ளீர்களா, இரத்த பரிசோதனை அல்லது ஈசிஜி போன்றவை?",
+        "te": "దీని కోసం మీరు ఏవైనా పరీక్షలు చేయించుకున్నారా, రక్త పరీక్ష లేదా ఈసీజీ వంటివి?",
+        "kn": "ಇದಕ್ಕಾಗಿ ನೀವು ಯಾವುದಾದರೂ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿಕೊಂಡಿದ್ದೀರಾ, ರಕ್ತ ಪರೀಕ್ಷೆ ಅಥವಾ ಇಸಿಜಿಯಂತಹ?"
+      },
+      "answers": [
+        {
+          "note": "Carries real figures so the clinician sees values, not just a yes. free_text with a leading yes stores the whole English line verbatim, so the numbers survive; they are not parsed into separate findings (there is no fact_key for a lab value in this set).",
+          "text_en": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90",
+          "text": {
+            "en": "Yes, I had a blood test last week. My sugar was 180 and my blood pressure was 150 over 90",
+            "hi": "हाँ, पिछले हफ़्ते खून की जाँच हुई थी। शुगर 180 थी और ब्लड प्रेशर 150 बटा 90",
+            "ta": "ஆம், கடந்த வாரம் இரத்த பரிசோதனை செய்தேன். சர்க்கரை 180, ரத்த அழுத்தம் 150 / 90",
+            "te": "అవును, గత వారం రక్త పరీక్ష చేయించాను. షుగర్ 180, రక్తపోటు 150 / 90",
+            "kn": "ಹೌದು, ಕಳೆದ ವಾರ ರಕ್ತ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿದೆ. ಸಕ್ಕರೆ 180, ರಕ್ತದೊತ್ತಡ 150 / 90"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "scripted_only": false,
+      "group": "history",
+      "fact_key": "history.conditions",
+      "answer_type": "free_text",
+      "priority": 1,
+      "always_ask": true,
+      "locked": false,
+      "note": "Clubbed condition check - see the answer note.",
+      "question": {
+        "en": "Do you have any long-term illness — diabetes, high blood pressure, heart trouble or anything else?",
+        "hi": "क्या आपको कोई पुरानी तकलीफ़ है — शुगर, ब्लड प्रेशर, दिल की तकलीफ़ या कुछ और?",
+        "ta": "உங்களுக்கு ஏதேனும் நீண்டகாலப் பிரச்சனை இருக்கிறதா — சர்க்கரை, ரத்த அழுத்தம், இதயப் பிரச்சனை அல்லது வேறு ஏதாவது?",
+        "te": "మీకు ఏదైనా దీర్ఘకాలిక సమస్య ఉందా — షుగర్, రక్తపోటు, గుండె సమస్య లేదా ఇంకేదైనా?",
+        "kn": "ನಿಮಗೆ ಯಾವುದಾದರೂ ದೀರ್ಘಕಾಲದ ತೊಂದರೆ ಇದೆಯೇ — ಸಕ್ಕರೆ, ರಕ್ತದೊತ್ತಡ, ಹೃದಯದ ತೊಂದರೆ ಅಥವಾ ಬೇರೇನಾದರೂ?"
+      },
+      "answers": [
+        {
+          "note": "One question covering every standing condition, instead of a separate yes/no for diabetes, then blood pressure, then heart attack/stroke - three near-identical questions in a row made the interview sound like it was repeating itself. free_text with a leading yes stores the whole line, so the clinician reads exactly what the patient listed.",
+          "text_en": "Yes, I have diabetes and high blood pressure",
+          "text": {
+            "en": "Yes, I have diabetes and high blood pressure",
+            "hi": "हाँ, शुगर और ब्लड प्रेशर दोनों हैं",
+            "ta": "ஆம், எனக்கு டயாபெட்டீஸ் மற்றும் உயர் ரத்த அழுத்தம் இரண்டும் இருக்கிறது",
+            "te": "అవును, నాకు షుగర్ మరియు రక్తపోటు రెండూ ఉన్నాయి",
+            "kn": "ಹೌದು, ನನಗೆ ಡಯಾಬಿಟಿಸ್ ಮತ್ತು ರಕ್ತದೊತ್ತಡ ಎರಡೂ ಇದೆ"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "scripted_only": false,
+      "group": "history",
+      "fact_key": "history.tobacco",
+      "answer_type": "yes_no",
+      "priority": 2,
+      "always_ask": true,
+      "locked": false,
+      "question": {
+        "en": "Do you smoke or chew tobacco?",
+        "hi": "क्या आप बीड़ी-सिगरेट पीते हैं या तंबाकू खाते हैं?",
+        "ta": "நீங்கள் புகைப்பிடிக்கிறீர்களா அல்லது புகையிலை பயன்படுத்துகிறீர்களா?",
+        "te": "మీరు పొగ తాగుతారా లేదా పొగాకు వాడుతారా?",
+        "kn": "ನೀವು ಧೂಮಪಾನ ಮಾಡುತ್ತೀರಾ ಅಥವಾ ತಂಬಾಕು ಬಳಸುತ್ತೀರಾ?"
+      },
+      "answers": [
+        {
+          "note": "Kept separate from the clubbed condition question: tobacco is a habit, not a standing illness, and a doctor asks it in its own right. Worded as a plain yes so it records cleanly.",
+          "text_en": "Yes, I smoked for thirty years",
+          "text": {
+            "en": "Yes, I smoked for thirty years",
+            "hi": "हाँ, तीस साल से सिगरेट पीता हूँ",
+            "ta": "ஆம், முப்பது வருடங்களாக புகைப்பிடிக்கிறேன்",
+            "te": "అవును, ముప్పై సంవత్సరాలుగా పొగ తాగుతున్నాను",
+            "kn": "ಹೌದು, ಮೂವತ್ತು ವರ್ಷಗಳಿಂದ ಧೂಮಪಾನ ಮಾಡುತ್ತೇನೆ"
+          }
+        }
+      ]
+    }
+  ]
+}

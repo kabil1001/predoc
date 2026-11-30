@@ -21,13 +21,13 @@ import {
   type SessionOut,
   type SessionRef,
 } from "./services/apiClient";
-import { t } from "./services/prompts";
+import { DEFAULT_LANGUAGE, t } from "./services/prompts";
 
 type View =
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "dead-end"; which: DeadEndKind; lang?: string }
-  | { kind: "token"; token: string; caption: string; audio?: string | null }
+  | { kind: "token"; token: string; caption: string; audio?: string | null; lang: string }
   | { kind: "flow"; session: SessionRef; hospital: HospitalOut; state: SessionOut; live?: InterviewOut };
 
 function navigate(path: string): void {
@@ -68,7 +68,7 @@ export function App() {
         // FR-019: a token saved today shows instantly, with no network request.
         const saved = loadToken(key);
         if (saved) {
-          setView({ kind: "token", token: saved.token, caption: saved.caption });
+          setView({ kind: "token", token: saved.token, caption: saved.caption, lang: saved.lang });
           return;
         }
         const ref = loadSession(key);
@@ -80,7 +80,12 @@ export function App() {
     })();
   }, [refresh]);
 
-  const lang = view.kind === "flow" ? view.state.language ?? view.hospital.local_language : (view.kind === "dead-end" && view.lang) || "hi";
+  // Before the patient picks a language there is nothing to go on but the default, which this
+  // build keeps as English (DEFAULT_LANGUAGE) rather than the hospital's local language.
+  const lang =
+    view.kind === "flow" ? view.state.language ?? DEFAULT_LANGUAGE
+    : view.kind === "token" ? view.lang
+    : (view.kind === "dead-end" && view.lang) || DEFAULT_LANGUAGE;
   const baseUrl = view.kind === "flow" ? view.hospital.prompt_audio_base_url : undefined;
   const voice: Voice = useMemo(() => ({ lang, baseUrl }), [lang, baseUrl]);
   const onUnknown = useCallback(() => setView({ kind: "dead-end", which: "desk_message", lang }), [lang]);
@@ -95,8 +100,8 @@ export function App() {
     view.live ?? ({ ...state, prompt: state.prompt, recap: state.recap } as unknown as InterviewOut);
   const onInterview = (out: InterviewOut) => {
     if (out.status === "COMPLETE" && out.token) {
-      saveToken(session.id, out.token, out.token_caption ?? out.token);
-      setView({ kind: "token", token: out.token, caption: out.token_caption ?? out.token, audio: out.token_audio_base64 });
+      saveToken(session.id, out.token, out.token_caption ?? out.token, lang);
+      setView({ kind: "token", token: out.token, caption: out.token_caption ?? out.token, audio: out.token_audio_base64, lang });
       return;
     }
     setView({ ...view, state: { ...state, status: out.status }, live: out });

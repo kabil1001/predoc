@@ -1,0 +1,186 @@
+{
+  "_meta": {
+    "note": "Symptom keywords are matched as case-insensitive substrings of the patient's utterance (engine/offlineTurnModel.ts). English and Hindi (Devanagari + romanised) were reviewed; the Tamil, Telugu and Kannada terms added 2026-11-30 are best-effort machine-assisted translations and are NOT native-reviewed — same caveat as the question sets' needs_review_languages.",
+    "needs_review_languages": [
+      "ta",
+      "te",
+      "kn"
+    ]
+  },
+  "symptoms": {
+    "chest_pain": {
+      "priority": 1,
+      "label_en": "chest pain",
+      "keywords": [
+        "chest pain",
+        "seene mein dard",
+        "seene me dard",
+        "chhati mein dard",
+        "chhati me dard",
+        "सीने में दर्द",
+        "छाती में दर्द",
+        "chest",
+        "மார்பு வலி",
+        "நெஞ்சு வலி",
+        "ఛాతీ నొప్పి",
+        "ఛాతిలో నొప్పి",
+        "ಎದೆ ನೋವು"
+      ]
+    },
+    "breathlessness": {
+      "priority": 2,
+      "label_en": "breathlessness",
+      "keywords": [
+        "breathless",
+        "short of breath",
+        "saans phool",
+        "saans phoolti",
+        "सांस फूल",
+        "साँस फूल",
+        "மூச்சுத் திணறல்",
+        "மூச்சு",
+        "ఊపిరి ఆడటం లేదు",
+        "ఊపిరి",
+        "ಉಸಿರಾಟ",
+        "ಉಸಿರು"
+      ]
+    },
+    "fainting": {
+      "priority": 3,
+      "label_en": "fainting",
+      "keywords": [
+        "faint",
+        "fainted",
+        "behosh",
+        "chakkar khake gira",
+        "बेहोश",
+        "மயக்கம்",
+        "స్పృహ తప్పి",
+        "మూర్ఛ",
+        "ಮೂರ್ಛೆ",
+        "ಪ್ರಜ್ಞೆ ತಪ್ಪಿ"
+      ]
+    },
+    "vomiting": {
+      "priority": 4,
+      "label_en": "vomiting",
+      "keywords": [
+        "vomit",
+        "vomiting",
+        "ulti",
+        "उल्टी",
+        "வாந்தி",
+        "వాంతి",
+        "ವಾಂತಿ"
+      ]
+    },
+    "abdominal_pain": {
+      "priority": 5,
+      "label_en": "abdominal pain",
+      "keywords": [
+        "stomach pain",
+        "abdominal pain",
+        "pet mein dard",
+        "pet me dard",
+        "पेट में दर्द",
+        "pet dard",
+        "வயிற்று வலி",
+        "வயிறு வலி",
+        "కడుపు నొప్పి",
+        "ಹೊಟ್ಟೆ ನೋವು"
+      ]
+    },
+    "fever": {
+      "priority": 6,
+      "label_en": "fever",
+      "keywords": [
+        "fever",
+        "bukhar",
+        "bukhaar",
+        "बुखार",
+        "taap",
+        "jwar",
+        "காய்ச்சல்",
+        "జ్వరం",
+        "ಜ್ವರ"
+      ]
+    },
+    "headache": {
+      "priority": 7,
+      "label_en": "headache",
+      "keywords": [
+        "headache",
+        "sir dard",
+        "sar dard",
+        "sir mein dard",
+        "सिर दर्द",
+        "सिर में दर्द",
+        "தலைவலி",
+        "தலை வலி",
+        "తలనొప్పి",
+        "తల నొప్పి",
+        "ತಲೆನೋವು",
+        "ತಲೆ ನೋವು"
+      ]
+    },
+    "dizziness": {
+      "priority": 8,
+      "label_en": "dizziness",
+      "keywords": [
+        "dizzy",
+        "dizziness",
+        "chakkar",
+        "चक्कर",
+        "தலைச்சுற்றல்",
+        "மயக்கம் போல",
+        "తల తిరుగుతోంది",
+        "కళ్లు తిరుగుతున్నాయి",
+        "ತಲೆ ಸುತ್ತು"
+      ]
+    },
+    "diarrhoea": {
+      "priority": 9,
+      "label_en": "diarrhoea",
+      "keywords": [
+        "diarrhoea",
+        "diarrhea",
+        "loose motion",
+        "dast",
+        "दस्त",
+        "வயிற்றுப்போக்கு",
+        "విరేచనాలు",
+        "ಭೇದಿ"
+      ]
+    },
+    "cough": {
+      "priority": 10,
+      "label_en": "cough",
+      "keywords": [
+        "cough",
+        "khansi",
+        "khaansi",
+        "खांसी",
+        "खाँसी",
+        "இருமல்",
+        "దగ్గు",
+        "ಕೆಮ್ಮು"
+      ]
+    },
+    "body_pain": {
+      "priority": 11,
+      "label_en": "body pain",
+      "keywords": [
+        "body pain",
+        "badan dard",
+        "sharir mein dard",
+        "बदन दर्द",
+        "शरीर में दर्द",
+        "உடல் வலி",
+        "ఒళ్లు నొప్పులు",
+        "శరీర నొప్పి",
+        "ಮೈ ಕೈ ನೋವು",
+        "ದೇಹ ನೋವು"
+      ]
+    }
+  }
+}

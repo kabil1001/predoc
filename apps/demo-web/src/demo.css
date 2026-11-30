@@ -1,0 +1,178 @@
+/* Scoped to the demo shell only (landing page + the floating back button) — the patient and
+   doctor apps bring their own stylesheets, lazy-loaded, never both at once.
+
+   Kept visually in step with apps/patient-web/src/styles.css: same teal accent, same slate
+   neutrals, flat fills, neutral elevation. The tokens are duplicated rather than imported because
+   this shell must render before either app's stylesheet is fetched. */
+
+.demo-landing {
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --brand-soft: #ecfdf8;
+  --brand-soft-border: #cbefe7;
+  --text: #0f172a;
+  --muted: #64748b;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card-border: #e2e8f0;
+  --card-border-strong: #cbd5e1;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  font-family: "Inter", "Noto Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .demo-landing {
+    --brand: #2dd4bf;
+    --brand-dark: #0d9488;
+    --brand-soft: #0d2b2a;
+    --brand-soft-border: #134e4a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --bg: #0b1120;
+    --card: #151d2e;
+    --card-border: #243049;
+    --card-border-strong: #33415c;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Small caps eyebrow above the title, so the page opens with a brand mark rather than a bare h1. */
+.demo-landing::before {
+  content: "PreDoc";
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  color: var(--brand);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.demo-landing h1 {
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0.6rem 0 0;
+}
+
+.demo-landing-sub {
+  color: var(--muted);
+  max-width: 30rem;
+  margin: 0;
+  line-height: 1.55;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.demo-landing-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+  gap: 0.85rem;
+  width: min(640px, 100%);
+  margin-top: 1.5rem;
+}
+
+.demo-card {
+  display: block;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.demo-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+
+.demo-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(17, 132, 122, 0.3);
+  border-color: var(--brand);
+}
+
+.demo-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--brand);
+}
+
+.demo-card h2 svg { flex: none; }
+
+.demo-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Floating "back to the menu" pill, present over the patient and doctor apps. Flat fill and
+   neutral elevation, matching the patient app's buttons. */
+.demo-back {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0f766e;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: "Inter", system-ui, sans-serif;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  transition: background 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+
+.demo-back:hover { background: #115e59; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); }
+.demo-back:active { transform: scale(0.97); }
+.demo-back:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 0 6px rgba(17, 132, 122, 0.45); }
+.demo-back svg { flex: none; }
+
+/* The floating pill is pinned top-left, which is also where the doctor app's header title
+   starts. Reserving the space here keeps that coupling in the demo shell, where the pill lives,
+   rather than making apps/doctor-web aware it is sometimes framed by a demo.
+   `body` prefix on purpose: doctor-web sets `.app-header { padding: … }` as a shorthand, and its
+   stylesheet is lazy-loaded after this one, so an equal-specificity rule here would lose. */
+body .app-header { padding-left: 10rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-card, .demo-back { transition-duration: 0.001ms; }
+  .demo-card:hover { transform: none; }
+}

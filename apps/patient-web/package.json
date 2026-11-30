@@ -7,12 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint src",
+    "lint": "eslint src tests",
     "typecheck": "tsc -b --noEmit",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@predoc/api-types": "*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

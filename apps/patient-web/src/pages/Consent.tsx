@@ -8,7 +8,7 @@ import { t } from "../services/prompts";
 export function Consent({ voice, session, onDone }: { voice: Voice; session: SessionRef; onDone: (out: ConsentOut) => void }) {
   const answer = async (given: boolean) => onDone(await api.consent(session, given));
   return (
-    <Screen voice={voice} promptId="consent" caption={t(voice.lang, "consent")}>
+    <Screen voice={voice} session={session} promptId="consent" caption={t(voice.lang, "consent")}>
       <ConfirmDialog lang={voice.lang} onYes={() => void answer(true)} onNo={() => void answer(false)} />
     </Screen>
   );
