@@ -1,0 +1,21 @@
+# `vercel` uploads the working tree and ignores .gitignore, so anything large or
+# irrelevant to the static build has to be listed again here.
+
+# Leftover Docker image tarballs from the removed services/api (375 MB — this is
+# what trips Vercel's 100 MB per-file upload limit).
+/dist
+
+node_modules
+.data
+errorsimage
+test-results
+playwright-report
+.git
+
+# Not part of the build: specs, evals and local tooling config.
+specs
+evals
+.specify
+.claude
+*.md
+!README.md

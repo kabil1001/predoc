@@ -26,7 +26,14 @@ export async function pressOnceAndConfirm(page: Page, label: string, events: Cap
   // starts is 120s on its own, enough to blow the whole test's timeout before it does anything).
   const navStep = await page.locator(".qa-nav-step").textContent({ timeout: 1000 }).catch(() => null);
   await page.getByTestId("mic").click();
-  await page.waitForSelector('[data-testid="capture-done"]', { timeout: 10_000 });
+  // The scripted capture animation is ~0.5-3.1s of setTimeout, so 10s used to look like a
+  // generous margin. It is not, on a loaded machine: the first spec in the file also pays for
+  // Vite transforming the lazily-imported patient app on demand, and under that contention this
+  // wait was observed to blow 10s at a DIFFERENT question on each run (q10, then q11) while
+  // passing in the normal ~39s when run on its own. Waiting longer costs nothing when the app is
+  // healthy and does not hide a real fault: a missing scripted line never starts the animation at
+  // all, so that case still fails here, just later.
+  await page.waitForSelector('[data-testid="capture-done"]', { timeout: 30_000 });
   await expect(page.getByTestId("mic"), `"Press to answer" must be gone after one press (${label})`).toHaveCount(0);
   const heard = await page.getByTestId("voice-preview-text").textContent();
   await page.getByTestId("voice-confirm").click();
@@ -60,7 +67,7 @@ export async function toInterview(page: Page, lang: "en" | "hi", events: Capture
   await page.getByTestId("next").click();
 
   await pressOnceAndConfirm(page, "demographics-sex", events);
-  await page.waitForSelector('[data-testid="mic"]', { timeout: 10_000 }); // straight to the interview
+  await page.waitForSelector('[data-testid="mic"]', { timeout: 20_000 }); // straight to the interview
 }
 
 /** From the first interview question through to the recap screen (not yet confirmed). */
@@ -69,7 +76,7 @@ export async function answerAllInterviewQuestions(page: Page, events: CaptureEve
     const recapVisible = await page.getByTestId("recap").isVisible().catch(() => false);
     if (recapVisible) return;
     await pressOnceAndConfirm(page, `interview-${i}`, events);
-    await page.waitForSelector('[data-testid="mic"], [data-testid="recap"]', { timeout: 10_000 });
+    await page.waitForSelector('[data-testid="mic"], [data-testid="recap"]', { timeout: 20_000 });
   }
   throw new Error("interview never reached recap after 20 questions");
 }
