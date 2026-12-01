@@ -23,6 +23,13 @@ Then open **http://localhost:3000**. The landing screen offers two views:
   11-question voice interview → recap → queue token.
 - **Doctor view** — a completed intake, with findings, red flags and the whole conversation.
 
+```mermaid
+flowchart LR
+    L["Language"] --> C["Consent"] --> D["Doctor"] --> G["Demographics"]
+    G --> I["11-question voice interview"] --> R["Recap"] --> T["Queue token"]
+    T -.->|"same browser, same origin"| DV["Doctor view"]
+```
+
 **No API keys, no `.env` file and no backend are required.** The interview engine, the question
 sets, the doctor roster and the demo conversation are all compiled into the client bundle, so the
 app starts and shows its main screen with nothing configured. `.env.example` documents the single
@@ -55,6 +62,23 @@ current question, elapsed time, …) lives in memory and is mirrored to `localSt
 in the same browser tab resumes correctly — it does not survive a different device or a cleared
 cache.
 
+```mermaid
+flowchart TB
+    subgraph Browser["Browser (everything runs client-side)"]
+        subgraph PW["apps/patient-web"]
+            Pages["Pages"] --> API["services/apiClient.ts<br/>(same function names as the old HTTP API)"]
+            API --> Engine["engine/<br/>planner · offlineTurnModel · findings<br/>voiceMatch · recap · session"]
+            Engine --> Data[("engine/data/*.json<br/>question sets · hospital roster<br/>demo conversation")]
+        end
+        Engine -->|"mirror session state"| LS[("localStorage")]
+        subgraph DW["apps/doctor-web"]
+            DAPI["services/apiClient.ts"] --> HL["highlights.ts<br/>'Worth looking at first'"]
+        end
+        LS -->|"completed intakes"| DAPI
+    end
+    Fonts["Google Fonts (optional, non-blocking)"] -.-> Browser
+```
+
 This is a **prototype**: a fully static, offline demo of the patient-facing conversational flow,
 with no database and no server process. See `.specify/memory/constitution.md`'s "Current
 Deployment Mode" section for what that gives up versus a real deployment, and `specs/00x-*/` for
@@ -67,6 +91,18 @@ build's guarantee is reduced from what a real backend would provide).
 `apps/doctor-web` from source) into static files and serves them with nginx on port 3000.
 `/h/{slug}`, `/s/{id}` and `/doctor` are client-side routes, so nginx falls back to `index.html`
 for them — see `docker/nginx.conf`.
+
+```mermaid
+flowchart LR
+    subgraph Build["docker compose up"]
+        PWS["apps/patient-web"] --> DWB["apps/demo-web build"]
+        DWS["apps/doctor-web"] --> DWB
+        DWB --> Static["Static files"]
+    end
+    Static --> Nginx["nginx :3000"]
+    Req["Request /h/{slug}, /s/{id}, /doctor"] --> Nginx
+    Nginx -->|"fallback"| Index["index.html<br/>(client-side router)"]
+```
 
 ### The scripted presenter flow
 
@@ -84,6 +120,25 @@ ported offline model, just not real transcribed speech (no speech-to-text model 
 static build; that was already the case before the backend was removed — see
 `apps/patient-web/src/engine/fakeSpeech.ts`'s header comment for why).
 
+```mermaid
+sequenceDiagram
+    actor Presenter
+    participant UI as Patient app UI
+    participant SDP as ScriptedDemoProvider
+    participant Script as demo-conversation.json
+    participant Engine as Local engine
+
+    Presenter->>UI: Tap "Press to answer"
+    UI->>SDP: Request an answer
+    SDP-->>UI: Listening / processing animation
+    SDP->>Script: Take next predetermined line
+    Script-->>SDP: Answer in the chosen language
+    SDP-->>UI: Show captured answer
+    Presenter->>UI: Confirm (or Retry)
+    UI->>Engine: Submit answer
+    Engine-->>UI: Next question
+```
+
 ### Doctor web app
 
 `apps/doctor-web` (`npm run dev:doctor`, `:5174`) now reads completed intakes straight out of the
@@ -98,11 +153,35 @@ prescribed. Each row states why it was raised. These are **reading-order rules, 
 inference** — nothing is combined into a score, a suggestion or a likelihood, and the page says so.
 The full findings list, the whole questionnaire and the raw conversation are all one tap away.
 
+```mermaid
+flowchart LR
+    Intake[("Completed intake")] --> H{"highlights.ts<br/>reading-order rules"}
+    H --> RF["Red flag the patient raised"]
+    H --> VS["Volunteered top-vocabulary symptom"]
+    H --> SV["Severity 7+/10"]
+    H --> MG["Yes to a management-changing question<br/>(radiation, exertion, sweating)"]
+    H --> HX["History, medicines, allergies"]
+    RF & VS & SV & MG & HX --> W["'Worth looking at first'<br/>(each row says why)"]
+    W -.->|"one tap"| Full["Full findings · questionnaire · raw conversation"]
+```
+
 Because there is no backend, the doctor view only sees intakes completed **in the same browser
 profile, on the same device, at the same origin**. In `apps/demo-web` both views share an origin so
 a just-submitted intake appears immediately; running `apps/patient-web` (:5173) and
 `apps/doctor-web` (:5174) separately gives each its own storage and the doctor view will look
 empty.
+
+```mermaid
+flowchart TB
+    subgraph Same["apps/demo-web: one origin"]
+        P1["Patient view"] --> S1[("localStorage")] --> D1["Doctor view ✅ sees intake"]
+    end
+    subgraph Separate["Separate dev servers: two origins"]
+        P2["patient-web :5173"] --> S2[(":5173 localStorage")]
+        D2["doctor-web :5174"] --> S3[(":5174 localStorage")]
+        S3 --> E2["Doctor view ❌ looks empty"]
+    end
+```
 
 ## Developing the engine
 
@@ -127,6 +206,15 @@ language's wording side by side. `engine/data/questionSets.ts` derives the demo 
 set from the `question` half; `apps/demo-web/src/data/demoScript.ts` derives the presenter script
 from the `answers` half. Edit the JSON — never either derivation.
 
+```mermaid
+flowchart LR
+    J[("demo-conversation.json<br/>one row per turn")]
+    J -->|"question half"| Q["engine/data/questionSets.ts"] --> QS["Demo doctor's question set"]
+    J -->|"answers half"| S["demo-web/src/data/demoScript.ts"] --> P["Presenter script<br/>(ScriptedDemoProvider)"]
+    P -->|"feeds next line"| E["Local engine"]
+    QS --> E
+```
+
 Every question is answered straight, on the first ask. `answers` is still a list because the
 engine and the presenter provider both support a step answered more than once (a re-ask after an
 unparsed or deflected reply), but no row needs one. The old layout split questions and answers
@@ -140,6 +228,15 @@ suppresses the finding and re-asks the question, so e.g. a free-text answer cont
 has to mean. The all-languages e2e spec enforces it, and asserts outright that no scripted answer
 ever trips the guardrail — a wording regression is otherwise invisible, because the journey still
 completes and still reaches a token.
+
+```mermaid
+flowchart TD
+    A["Scripted answer line"] --> P{"Parses under<br/>offlineTurnModel.ts?"}
+    P -->|"no"| RA["Re-ask the question"]
+    P -->|"yes"| G{"Contains a guardrail<br/>cue phrase?"}
+    G -->|"yes"| SUP["Finding suppressed + re-ask<br/>(silent wording regression)"]
+    G -->|"no"| OK["Finding recorded ✅"]
+```
 
 `npm run typecheck -w @predoc/patient-web` and `npm run lint -w @predoc/patient-web` (or `make
 typecheck` / `make lint` for every app) are the fast feedback loop while changing any of this.
